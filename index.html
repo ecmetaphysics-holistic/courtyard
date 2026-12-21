@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Courtyard · Your 2027 Personal Map</title>
+<meta name="claude:search" content="A private four-screen web experience where visitors enter the animal signs of their four BaZi pillars and see a personal 2027 overview of career, wealth, health and relationships. It continues with a one-card Tarot reflection and ends with next-step guidance options and a keepsake card. Styled as a calm Chinese courtyard in ivory, jade and brass.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+
+/* ============ DESIGN TOKENS (Courtyard brief palette) ============ */
+:root{
+  --jade:#34564C; --jade-deep:#243E37; --timber:#292824; --timber-soft:#4A463E;
+  --ivory:#F2E9DA; --ivory-2:#EADFCB; --paper:#FAF5EC; --ember:#A34A3D; --ember-deep:#8A3D32;
+  --brass:#B69875; --brass-soft:#D6C3A6;
+  --bg:var(--ivory); --surface:var(--paper); --ink:var(--timber); --ink-soft:#5E584E;
+  --line:rgba(182,152,117,.55); --on-dark:#F2E9DA;
+  --serif:"Playfair Display", "Noto Serif SC", Georgia, "Times New Roman", serif;
+  --sans:"Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --zh-serif:"Noto Serif SC", "Songti SC", serif;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1F1E1B; --surface:#292824; --ink:#F2E9DA; --ink-soft:#C9BFAE; --line:rgba(182,152,117,.45);
+    --ivory-2:#2F2D29; --paper:#292824; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1F1E1B; --surface:#292824; --ink:#F2E9DA; --ink-soft:#C9BFAE; --line:rgba(182,152,117,.45);
+  --ivory-2:#2F2D29; --paper:#292824; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+[hidden]{display:none!important}
+.zh{font-family:var(--zh-serif);font-weight:500;letter-spacing:.02em}
+
+/* prototype ribbon */
+.proto{background:var(--timber);color:var(--brass-soft);font-size:12.5px;padding:7px 16px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;text-align:center}
+.proto button{background:none;border:0;color:var(--ivory);text-decoration:underline;cursor:pointer;font-size:12.5px;padding:2px}
+
+/* ============ SCREEN 1 · ENTER ============ */
+.enter{min-height:calc(100vh - 34px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,72px);padding:clamp(28px,6vw,80px) clamp(20px,6vw,88px);max-width:1240px;margin:0 auto}
+.brandmark{display:flex;align-items:center;gap:14px;margin-bottom:clamp(28px,5vw,56px)}
+.seal{width:44px;height:44px;background:var(--ember);color:var(--ivory);display:grid;place-items:center;font-family:var(--zh-serif);font-size:24px;border-radius:4px;box-shadow:inset 0 0 0 2px rgba(242,233,218,.25)}
+.brandname{font-size:12.5px;letter-spacing:.14em;color:var(--ink-soft);line-height:1.4}
+.brandmark img{height:44px;width:auto}
+.title{font-family:var(--serif);font-weight:400;font-size:clamp(52px,8.4vw,112px);line-height:.92;letter-spacing:-.01em;margin:0}
+.title span{display:block;font-size:.36em;letter-spacing:.32em;margin-bottom:.35em;color:var(--jade)}
+.sub{font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.6vw,32px);color:var(--ink);margin:.35em 0 0}
+.rule{width:64px;height:2px;background:var(--brass);margin:28px 0}
+.tagline{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ink-soft);margin:0 0 10px;max-width:30ch}
+.intro{max-width:44ch;color:var(--ink-soft);margin:0 0 32px}
+.access{font-size:13.5px;color:var(--ink-soft);margin-top:18px;max-width:42ch}
+
+/* moon gate */
+.gate-wrap{position:relative;display:grid;place-items:center}
+.lattice{position:absolute;inset:6% 0;border-radius:2px;opacity:.55;
+  background-image:
+   linear-gradient(var(--brass) 1.5px,transparent 1.5px),
+   linear-gradient(90deg,var(--brass) 1.5px,transparent 1.5px);
+  background-size:34px 34px;mask-image:radial-gradient(closest-side,transparent 62%,#000 63%,#000 100%);-webkit-mask-image:radial-gradient(closest-side,transparent 62%,#000 63%,#000 100%)}
+.gate{position:relative;width:min(100%,520px);aspect-ratio:1;border-radius:50%;border:clamp(14px,2.2vw,22px) solid var(--timber);overflow:hidden;
+  box-shadow:0 0 0 2px var(--brass),0 30px 60px -30px rgba(41,40,36,.6);
+  background:
+   radial-gradient(ellipse 60% 30% at 50% 108%, #6E8A5E 0%, transparent 70%),
+   radial-gradient(circle at 70% 30%, rgba(255,226,170,.85) 0 6%, transparent 22%),
+   linear-gradient(180deg,#E9DCC2 0%,#C9C2A1 46%,#7E9471 70%,#4E6A55 100%)}
+.gate img{width:100%;height:100%;object-fit:cover}
+.gate .path{position:absolute;left:50%;bottom:-4%;width:34%;height:46%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(214,195,166,.0),rgba(214,195,166,.9));clip-path:polygon(42% 0,58% 0,100% 100%,0 100%)}
+.gate .pavilion{position:absolute;left:50%;top:40%;width:44%;height:18%;transform:translateX(-50%);background:var(--timber);clip-path:polygon(0 30%,10% 0,90% 0,100% 30%,88% 30%,88% 100%,12% 100%,12% 30%)}
+.gate .glow{position:absolute;left:50%;top:50%;width:6%;height:6%;transform:translate(-50%,-10%);background:#F7C77A;border-radius:2px;box-shadow:0 0 30px 10px rgba(247,199,122,.6)}
+
+/* ============ SHARED STAGE ============ */
+.stage{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(18px,5vw,40px) 72px}
+.journey{display:flex;justify-content:space-between;gap:8px;margin:0 auto 40px;max-width:560px;font-family:var(--serif);font-style:italic;font-size:clamp(15px,2.4vw,19px);color:var(--ink-soft);list-style:none;padding:0}
+.journey li{flex:1;text-align:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.journey li[aria-current="step"]{color:var(--ink);border-bottom:2px solid var(--ember)}
+.h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,5.4vw,48px);line-height:1.1;margin:0 0 12px;text-align:center}
+.lede{text-align:center;color:var(--ink-soft);max-width:46ch;margin:0 auto 36px}
+
+/* ============ SCREEN 2 · DISCOVER ============ */
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.pillar{background:var(--surface);border:1px solid var(--line);border-radius:999px 999px 14px 14px;padding:22px 12px 16px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.pillar .pz{font-size:24px;color:var(--jade)}
+.pillar label{font-family:var(--serif);font-size:18px;line-height:1.2}
+.pillar small{font-size:12px;color:var(--ink-soft);line-height:1.35;min-height:2.7em}
+select,input[type=email]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--brass);border-radius:10px;padding:11px 12px;min-height:48px}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--brass) 50%),linear-gradient(135deg,var(--brass) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:30px}
+.field{max-width:440px;margin:0 auto 14px}
+.field label{display:block;font-size:14px;margin-bottom:6px}
+.help{max-width:520px;margin:6px auto 28px;font-size:14px;color:var(--ink-soft);text-align:center}
+.error{color:var(--ember);font-size:14px;text-align:center;min-height:1.4em;margin:0 0 12px}
+.center{text-align:center}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 30px;border-radius:999px;border:0;cursor:pointer;font-weight:500;font-size:16px;letter-spacing:.02em;text-decoration:none;transition:background .2s,transform .2s}
+.btn-ember{background:var(--ember);color:var(--ivory)}
+.btn-ember:hover{background:var(--ember-deep)}
+.btn-jade{background:var(--jade);color:var(--ivory)}
+.btn-jade:hover{background:var(--jade-deep)}
+.btn-line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--brass)}
+.btn-line:hover{background:var(--ivory-2)}
+.textlink{background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:var(--ink-soft);font-size:14px;padding:6px}
+
+/* ============ SCREEN 3 · MAP ============ */
+.chosen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 34px}
+.chip{text-align:center}
+.animal{width:min(84px,100%);aspect-ratio:1;margin:0 auto 8px;border-radius:50%;background:var(--surface);border:1.5px solid var(--brass);display:grid;place-items:center;overflow:hidden}
+.animal img{width:100%;height:100%;object-fit:contain}
+.animal .zh{font-size:30px;color:var(--jade)}
+.chip b{display:block;font-family:var(--serif);font-weight:500;font-size:16px}
+.chip span{font-size:12.5px;color:var(--ink-soft)}
+
+.areas{border-top:1px solid var(--line)}
+.area{border-bottom:1px solid var(--line)}
+.area-head{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;text-align:left;background:none;border:0;cursor:pointer;padding:20px 4px}
+.area-zh{width:48px;height:48px;border-radius:50%;background:var(--jade);color:var(--ivory);display:grid;place-items:center;font-size:17px}
+.area[data-open="true"] .area-zh{background:var(--ember)}
+.area-name{display:block;font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
+.area-theme{display:block;font-family:var(--serif);font-size:clamp(19px,3vw,24px);line-height:1.25}
+.chev{width:12px;height:12px;border-right:1.5px solid var(--brass);border-bottom:1.5px solid var(--brass);transform:rotate(45deg);transition:transform .25s;margin-right:6px}
+.area[data-open="true"] .chev{transform:rotate(-135deg)}
+.area-body{padding:0 4px 26px 68px}
+.src{font-size:12.5px;color:var(--ink-soft);margin:0 0 16px}
+.part{margin:0 0 18px}
+.part h4{font-family:var(--serif);font-weight:500;font-size:17px;margin:0 0 6px;color:var(--jade)}
+.part p{margin:0 0 8px;max-width:62ch}
+.lead{font-family:var(--serif);font-style:italic;font-size:18px;line-height:1.5}
+.part .do{font-weight:600}
+.extra{border-left:2px solid var(--brass);padding:4px 0 4px 16px;margin-top:18px}
+.extra h5{margin:0 0 4px;font-size:13.5px;font-weight:600;letter-spacing:.03em}
+.extra p{margin:0;font-size:15px}
+.star{border-bottom:1px solid var(--brass)}
+.star .zh{font-size:.92em;color:var(--jade);margin-left:2px}
+.placeholder-note{font-size:12.5px;color:var(--ember);margin-top:-6px}
+.closer{text-align:center;font-family:var(--serif);font-style:italic;color:var(--ink-soft);margin:34px auto 0;max-width:44ch}
+
+/* ============ TAROT ============ */
+.tarot{margin-top:64px;padding:clamp(28px,5vw,48px) clamp(18px,4vw,40px);background:var(--timber);color:var(--on-dark);border-radius:28px;text-align:center}
+.tarot .h2{color:var(--on-dark)}
+.tarot .lede{color:var(--brass-soft)}
+.tarot-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.tarot .btn-line{color:var(--on-dark)}
+.tarot .btn-line:hover{background:rgba(242,233,218,.08)}
+.tarot .textlink{color:var(--brass-soft)}
+.fan{display:flex;justify-content:center;gap:clamp(6px,1.6vw,14px);margin:28px 0 8px;perspective:1200px}
+.tcard{width:clamp(54px,15vw,112px);aspect-ratio:2/3.3;border-radius:10px;border:0;padding:0;cursor:pointer;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.tcard:hover{transform:translateY(-6px)}
+.tcard .face,.tcard .back{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tcard .back{background:
+   radial-gradient(circle at 50% 50%, transparent 0 22%, rgba(182,152,117,.7) 22.5% 24%, transparent 24.5%),
+   repeating-linear-gradient(45deg, rgba(182,152,117,.35) 0 1px, transparent 1px 9px),
+   repeating-linear-gradient(-45deg, rgba(182,152,117,.35) 0 1px, transparent 1px 9px),
+   var(--ember-deep);
+  box-shadow:inset 0 0 0 3px var(--ember-deep), inset 0 0 0 4px var(--brass)}
+.tcard .back img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.tcard .face{background:var(--ivory);color:var(--timber);transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;box-shadow:inset 0 0 0 4px var(--ivory),inset 0 0 0 5px var(--brass)}
+.tcard .face b{font-family:var(--serif);font-weight:500;font-size:clamp(11px,2.2vw,18px);line-height:1.15}
+.tcard .face i{font-family:var(--serif);font-size:12px;color:var(--ember)}
+.tcard.flipped{transform:rotateY(180deg) scale(1.08)}
+.fan.done .tcard:not(.flipped){opacity:.25;cursor:default;transform:none}
+.reading{max-width:52ch;margin:28px auto 0;text-align:left}
+.reading h3{font-family:var(--serif);font-weight:400;font-size:30px;margin:0 0 4px;text-align:center}
+.reading .zh{display:block;text-align:center;color:var(--brass);margin-bottom:22px}
+.reading h4{font-size:13px;letter-spacing:.06em;color:var(--brass);margin:18px 0 4px;font-weight:600}
+.reading p{margin:0}
+.reading .q{font-family:var(--serif);font-style:italic;font-size:21px;line-height:1.45}
+.fine{font-size:12.5px;color:var(--brass-soft);margin-top:22px;text-align:center}
+.confirm{margin-top:18px;font-size:14.5px;color:var(--brass-soft)}
+
+/* ============ SCREEN 4 · NEXT STEP ============ */
+.offer{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,4vw,36px);margin:0 0 18px}
+.offer.primary{background:var(--jade);color:var(--ivory);border:0}
+.offer h3{font-family:var(--serif);font-weight:400;font-size:clamp(24px,3.6vw,32px);margin:0 0 4px}
+.price{font-family:var(--serif);font-size:20px;margin:0 0 14px;color:var(--brass)}
+.offer.primary .price{color:var(--brass-soft)}
+.offer p{margin:0 0 18px;max-width:54ch}
+.slots{font-size:13.5px;opacity:.85;margin:-6px 0 16px}
+.p4{text-align:center;font-size:14.5px;color:var(--ink-soft);margin:22px auto}
+.anchor{font-family:var(--serif);font-style:italic;text-align:center;font-size:20px;margin:48px 0 0;color:var(--jade)}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:820px){
+  .enter{grid-template-columns:1fr;text-align:center;min-height:auto;padding-top:28px}
+  .gate-wrap{order:-1}
+  .gate{width:min(78vw,380px)}
+  .brandmark{justify-content:center;margin-bottom:24px}
+  .rule{margin:22px auto}
+  .tagline,.intro,.access{margin-left:auto;margin-right:auto}
+}
+@media (max-width:620px){
+  .pillars{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .area-body{padding-left:4px}
+  .area-head{gap:12px}
+  .area-zh{width:42px;height:42px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+
+/* ===== v2 additions ===== */
+.pillars{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.pillar{padding:20px 8px 14px;gap:8px}
+.pillar .pz{font-size:30px}
+.pillar label{font-size:17px}
+.consent{max-width:520px;margin:4px auto 18px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;font-size:14px;color:var(--ink-soft);line-height:1.55}
+.consent input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--ember)}
+.welcome-back{max-width:440px;margin:-4px auto 14px;font-size:14px;color:var(--jade);text-align:center}
+
+/* animal flip cards */
+.chosen{margin-bottom:12px}
+.flip{background:none;border:0;padding:0;cursor:pointer;perspective:900px;display:block;width:100%;text-align:center}
+.flip-inner{display:block;position:relative;width:min(132px,100%);aspect-ratio:1;margin:0 auto 8px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.flip[aria-expanded="true"] .flip-inner{transform:rotateY(180deg)}
+.flip-front,.flip-back{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;overflow:hidden}
+.flip-front{background:var(--surface);border:1.5px solid var(--brass)}
+.flip-front img{width:100%;height:100%;object-fit:contain}
+.flip-front .zh{font-size:clamp(28px,6vw,44px);color:var(--jade)}
+.flip-back{transform:rotateY(180deg);background:var(--jade);color:var(--ivory);border:1.5px solid var(--brass);align-content:center;gap:2px;font-size:clamp(11px,2.4vw,14px);line-height:1.3}
+.flip-back span,.flip-back b{display:block}
+.flip-back b{font-family:var(--serif);font-weight:500;font-size:clamp(13px,2.8vw,17px)}
+.flip .nm{display:block;font-family:var(--serif);font-weight:500;font-size:clamp(15px,2.6vw,18px)}
+.flip .lb{font-size:13px;color:var(--ink-soft)}
+.tap-hint{text-align:center;font-size:13.5px;color:var(--ink-soft);margin:6px 0 18px}
+.starpanel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px clamp(16px,3vw,26px);margin:0 0 30px;animation:panelIn .35s ease}
+@keyframes panelIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.starpanel h3{font-family:var(--serif);font-weight:400;font-size:22px;margin:0 0 12px;text-align:center}
+.starcols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.starcols h4{font-size:13px;letter-spacing:.04em;margin:0 0 8px;font-weight:600}
+.starcols .pos h4{color:var(--jade)}
+.starcols .neg h4{color:var(--ember)}
+.starcols ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.starcols li{font-size:13.5px;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.starcols .pos li{border-color:rgba(52,86,76,.45)}
+.starcols .neg li{border-color:rgba(163,74,61,.4)}
+.starcols li .zh{color:var(--ink-soft);margin-left:3px}
+.extra h5{display:none}
+
+/* tarot: five cards dealt from the shuffled 22 */
+.fan{flex-wrap:nowrap}
+/* decision question + keepsake */
+.decide{margin:0 0 26px;text-align:center}
+.decide h3{font-family:var(--serif);font-weight:400;font-size:clamp(22px,3.4vw,28px);margin:0 0 4px}
+.decide p{color:var(--ink-soft);font-size:14.5px;margin:0 0 14px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.opt{border:1.5px solid var(--brass);background:var(--surface);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;font-size:15px}
+.opt[aria-pressed="true"]{background:var(--jade);border-color:var(--jade);color:var(--ivory)}
+.keep{background:var(--ivory-2);border-radius:22px;padding:clamp(22px,4vw,32px);text-align:center;margin:26px 0 0}
+.keep h3{font-family:var(--serif);font-weight:400;font-size:clamp(22px,3.4vw,28px);margin:0 0 6px}
+.keep p{color:var(--ink-soft);margin:0 auto 16px;max-width:46ch}
+.modal{position:fixed;inset:0;background:rgba(41,40,36,.72);display:grid;place-items:center;padding:16px;z-index:50}
+.modal-box{background:var(--bg);border-radius:20px;padding:18px;max-width:440px;width:100%;max-height:92vh;overflow:auto;text-align:center}
+.modal-box img{width:100%;border-radius:10px;border:1px solid var(--line);margin-bottom:12px}
+.modal-box .hint{font-size:13.5px;color:var(--ink-soft);margin:0 0 12px}
+.modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media (max-width:620px){
+  .pillar{padding:16px 4px 10px;border-radius:999px 999px 12px 12px}
+  .pillar .pz{font-size:24px}
+  .pillar label{font-size:15px}
+  .pillars{gap:6px}
+  .pillar{padding:16px 2px 8px}
+  .pillar select{font-size:13px;padding:10px 3px;text-align:center;text-align-last:center;background-image:none;min-height:44px}
+  .starcols{grid-template-columns:1fr}
+}
+
+/* v3: report card, contact, community */
+.offer.report{display:grid;grid-template-columns:120px 1fr;gap:24px;align-items:center;background:transparent}
+.report-thumb{aspect-ratio:3/4;background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:6px 6px 0 var(--ivory-2);padding:14px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.report-thumb img{width:100%;height:100%;object-fit:cover}
+.report-thumb span{display:block;height:6px;border-radius:3px;background:var(--brass-soft)}
+.report-thumb span:first-child{width:60%;height:10px;background:var(--jade)}
+.report-thumb span:nth-child(3){width:80%}
+.offer-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.unsure{text-align:center;font-size:15px;color:var(--ink-soft);margin:24px auto 0}
+.community{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+.community p{font-size:15px}
+.sample-ph{aspect-ratio:3/4;background:var(--paper);border:1px dashed var(--brass);border-radius:10px;display:grid;place-items:center;padding:24px;color:var(--ink-soft);font-size:14.5px}
+.offer.report .btn{white-space:nowrap}
+@media (max-width:620px){.offer.report{grid-template-columns:1fr;gap:14px}.report-thumb{width:72px;padding:10px 8px;gap:6px}.offer.report .btn{padding:12px 22px}}
+
+.enter-anchor{font-family:var(--serif);font-style:italic;color:var(--jade);margin:22px 0 0;font-size:17px}
+
+/* screen 1 copy v2: tagline as statement, description as one quiet line */
+.enter .tagline{font-family:var(--serif);font-style:normal;font-weight:400;font-size:clamp(23px,2.6vw,28px);line-height:1.3;color:var(--ink);max-width:none;margin:0 0 14px}
+.enter .intro{font-size:15px;color:var(--ink-soft);max-width:none;margin:0 0 30px;text-wrap:balance}
+@media (max-width:820px){.enter .tagline{font-size:22px;margin:0 auto 12px}.enter .intro{margin:0 auto 26px}}
+
+/* ===== screen 2 copy v2 ===== */
+.sec-h{font-family:var(--serif);font-weight:400;font-size:20px;text-align:center;margin:0 0 14px;color:var(--jade)}
+.howto{max-width:520px;margin:6px auto 26px;text-align:center}
+.howto summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:4px 2px;min-height:32px;font-size:13px;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--brass)}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::after{content:"";width:5px;height:5px;border-right:1.5px solid var(--brass);border-bottom:1.5px solid var(--brass);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.howto[open] summary::after{transform:rotate(-135deg)}
+.howto-body{margin-top:6px;font-size:13.5px;color:var(--ink-soft)}
+.howto-body p{margin:0 0 6px}
+.field label{font-weight:600}
+.field .hint{font-size:13.5px;color:var(--ink-soft);margin:0 0 8px;line-height:1.5}
+.consent b{color:var(--ink);font-weight:600}
+.optin{margin-top:-6px}
+.disclaimer{max-width:520px;margin:22px auto 0;font-size:12px;line-height:1.55;color:var(--ink-soft);text-align:center}
+
+/* ===== screen 3 copy v2 ===== */
+.map-h{font-size:clamp(22px,3.4vw,28px);color:var(--ink);margin:10px 0 4px}
+.sec-sub{text-align:center;color:var(--ink-soft);font-size:14.5px;margin:0 auto 18px;max-width:44ch}
+.tap-hint{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--brass);margin:2px 0 20px}
+.flip-front{background:radial-gradient(circle at 50% 60%, #fff 0%, var(--surface) 70%)}
+.flip-front img{width:86%!important;height:86%!important;object-fit:contain;margin:auto}
+.flip-back i{font-family:var(--serif);font-style:italic;font-size:clamp(12px,2.6vw,16px);line-height:1.25;color:var(--ivory)}
+.nm .zh{color:var(--jade);font-size:.9em}
+.starpanel{text-align:center;padding:22px clamp(16px,3vw,28px) 16px}
+.sp-img{width:84px;height:84px;object-fit:contain;display:block;margin:0 auto}
+.sp-zh{display:block;font-size:28px;color:var(--jade);line-height:1.2}
+.sp-label{font-size:12px;letter-spacing:.12em;color:var(--brass);margin:6px 0 0}
+.starpanel h3{font-size:24px!important;margin:0 0 14px!important;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.starcols{text-align:left}
+.starcols h4{font-family:var(--serif);font-weight:500;font-size:16px;letter-spacing:0}
+.starcols li{font-size:13px;padding:3px 10px}
+.cnt{font-weight:400;color:var(--ink-soft);margin-left:4px}
+.sp-note{font-family:var(--serif);font-style:italic;font-size:13px;line-height:1.6;color:var(--ink-soft);margin:18px 0 2px}
+.starpanel .textlink{font-size:12.5px}
+.one{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--brass-soft);margin:-10px 0 8px}
+.notice{font-size:13px;color:var(--brass-soft);opacity:.85;margin:0 0 22px}
+.pick-h{font-family:var(--serif);font-weight:400;font-size:26px;margin:0 0 4px}
+.rev-h{text-align:center;font-size:13px;letter-spacing:.08em;color:var(--brass);margin:0 0 16px}
+.card-img{width:150px;aspect-ratio:2/3.3;margin:0 auto 18px;border-radius:10px;background:var(--ivory);color:var(--ink-soft);display:grid;place-items:center;font-size:13px;box-shadow:inset 0 0 0 4px var(--ivory),inset 0 0 0 5px var(--brass);object-fit:cover}
+.keepwhat{font-family:var(--serif);font-style:italic;text-align:center;color:var(--brass-soft);margin-top:24px}
+
+/* ===== screen 4 copy v2 ===== */
+.lede-2{font-size:15px;margin-top:-22px}
+.skip-keep{text-align:center;font-size:14px;color:var(--ink-soft);margin:-14px 0 40px}
+.skip-keep .textlink{font-size:14px;padding:2px}
+.s4-h{font-family:var(--serif);font-weight:400;font-size:clamp(24px,3.6vw,30px);text-align:center;margin:0 0 6px}
+.s4-sub{text-align:center;color:var(--ink-soft);font-size:14.5px;max-width:48ch;margin:0 auto 24px}
+.testimonial{margin:22px 0 0;padding:16px 0 0;border-top:1px solid rgba(242,233,218,.25)}
+.testimonial p{font-family:var(--serif);font-style:italic;margin:0 0 6px}
+.testimonial cite{font-style:normal;font-size:13px;opacity:.8}
+.more{margin:8px 0 0;border-top:1px solid var(--line)}
+.more h4{font-size:12.5px;letter-spacing:.1em;color:var(--brass);font-weight:500;margin:18px 0 6px;text-transform:uppercase}
+.more-item{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.more-item b{display:block;font-family:var(--serif);font-weight:500;font-size:17px}
+.more-item small{display:block;font-size:13.5px;color:var(--ink-soft)}
+.more-price{font-family:var(--serif);color:var(--brass);white-space:nowrap}
+.more-item:hover b{text-decoration:underline;text-underline-offset:3px}
+.keep{text-align:center}
+.keep p{margin:0 auto 8px;max-width:46ch}
+.keep-lead{font-family:var(--serif);font-style:italic;color:var(--jade)!important;font-size:17px}
+.keep-fine{font-size:13px;color:var(--ink-soft)}
+.keep .btn{margin-top:12px}
+.keep .community{display:none}
+.stayclose{text-align:center;border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,32px);margin:18px 0 0}
+.stayclose h3{font-family:var(--serif);font-weight:400;font-size:clamp(22px,3.4vw,28px);margin:0 0 6px}
+.stayclose p{color:var(--ink-soft);margin:0 auto 8px;max-width:46ch}
+.stayclose .btn{margin-top:10px}
+
+/* ---- screen 3 · v4: two entries per area from the 12-sign copy ---- */
+.entry{padding:4px 0 6px}
+.entry + .entry{border-top:1px solid var(--line);margin-top:10px;padding-top:20px}
+.entry-h{font-family:var(--serif);font-weight:500;font-size:clamp(20px,3.2vw,24px);line-height:1.25;margin:0 0 14px;color:var(--timber,inherit)}
+.entry .part{margin:0 0 14px}
+.entry .part h5{font-family:var(--serif);font-weight:500;font-size:16px;margin:0 0 4px;color:var(--jade)}
+
+/* =====================================================================
+   SCREEN 1 · approved courtyard design (handoff v1)
+   Photo is fixed-light art, so this screen keeps its own light palette in dark mode too.
+   ===================================================================== */
+.s1{
+  --s1-wall:#F5E0D0; --s1-ink:#292824; --s1-soft:#4A463E; --s1-jade:#34564C; --s1-jade-deep:#243E37;
+  --s1-brass:#B69875; --s1-ember:#8C5147;
+  position:relative; overflow:hidden; background:var(--s1-wall); color:var(--s1-ink);
+  min-height:100svh; display:flex;
+}
+.s1-art img{display:block}
+.s1-content{position:relative;z-index:1;width:100%;display:flex;flex-direction:column}
+
+/* brand: official emblem on a small jade plaque (its white lettering needs a dark ground) + live brand name */
+.s1-brand{display:flex;align-items:center;gap:16px}
+.s1-plaque{flex:none;width:64px;height:64px;border-radius:6px;background:var(--s1-jade);box-shadow:inset 0 0 0 1px rgba(182,152,117,.55);display:grid;place-items:center}
+.s1-plaque img{display:block;width:50px;height:auto}
+.s1-brandname{font-family:var(--sans);font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--s1-ink);padding-left:16px;border-left:1px solid var(--s1-brass);line-height:1.3}
+
+.s1-title{font-family:var(--serif);font-weight:400;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(30px,3.3vw,46px);line-height:1.1;margin:0;color:var(--s1-ink)}
+.s1-sub{display:flex;align-items:center;gap:14px;margin:8px 0 0;font-family:var(--serif);font-style:italic;font-size:clamp(17px,1.5vw,21px);color:var(--s1-ember)}
+.s1-sub::before,.s1-sub::after{content:"";flex:0 0 52px;height:1px;background:var(--s1-brass)}
+.s1-headline{font-family:var(--serif);font-weight:400;font-size:clamp(34px,3.9vw,58px);line-height:1.12;letter-spacing:-.01em;margin:clamp(36px,5.5vh,64px) 0 22px;max-width:15ch;color:var(--s1-ink);text-wrap:balance}
+.s1-copy{font-size:clamp(15.5px,1.15vw,17.5px);line-height:1.6;color:var(--s1-soft);margin:0;max-width:44ch}
+.s1-copy + .s1-copy{margin-top:2px}
+
+.s1-cta{display:inline-flex;align-items:center;gap:22px;margin-top:clamp(28px,4.5vh,44px);min-height:58px;padding:14px 30px 14px 34px;
+  background:var(--s1-jade);color:#F2E9DA;border:0;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(182,152,117,.9), inset 0 0 0 4px var(--s1-jade), inset 0 0 0 5px rgba(182,152,117,.35);
+  font-family:var(--serif);font-size:clamp(18px,1.4vw,21px);cursor:pointer;transition:background .2s}
+.s1-cta:hover{background:var(--s1-jade-deep);box-shadow:inset 0 0 0 1px rgba(182,152,117,.9), inset 0 0 0 4px var(--s1-jade-deep), inset 0 0 0 5px rgba(182,152,117,.35)}
+.s1-cta:focus-visible{outline:2px solid var(--s1-ember);outline-offset:4px}
+.s1-arrow{font-family:var(--sans);font-size:1.05em;transition:transform .2s}
+.s1-cta:hover .s1-arrow{transform:translateX(4px)}
+.s1-anchor{font-family:var(--serif);font-style:italic;font-size:clamp(16px,1.3vw,19px);color:var(--s1-soft);margin:clamp(36px,6vh,64px) 0 0;padding-top:18px;position:relative}
+.s1-anchor::before{content:"";position:absolute;top:0;left:0;width:64px;height:1px;background:var(--s1-brass)}
+
+/* ---- wide screens: text left on the plaster wall, moon gate right ---- */
+@media (min-width:1100px) and (min-aspect-ratio:5/4){
+  .s1-art{position:absolute;inset:0 0 0 auto;height:100%;width:auto}
+  .s1-art img{height:100%;width:auto;max-width:none;position:absolute;right:0;top:0;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%);mask-image:linear-gradient(90deg,transparent 0,#000 22%)}
+  .s1-content{padding:clamp(28px,4.5vh,48px) clamp(40px,5vw,88px) clamp(32px,5vh,56px)}
+  .s1-main{margin:auto 0;max-width:min(600px,44vw);padding:clamp(24px,4vh,48px) 0}
+  /* soft wash so leaf shadows never sit under the copy */
+  .s1::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(90deg,rgba(245,224,208,.92) 0,rgba(245,224,208,.75) 30%,rgba(245,224,208,0) 50%)}
+}
+
+/* ---- tablet & mobile: moon gate on top, content below on the wall ---- */
+@media not all and (min-width:1100px) and (min-aspect-ratio:5/4){
+  .s1{display:block;min-height:0}
+  .s1-art{position:absolute;inset:0 0 auto 0;height:min(46svh,520px)}
+  .s1-art img{width:100%;height:100%;object-fit:cover;object-position:72% 55%;
+    -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 100%);mask-image:linear-gradient(180deg,#000 62%,transparent 100%)}
+  .s1-content{padding:16px 20px 40px}
+  .s1-brand{gap:12px}
+  .s1-plaque{width:52px;height:52px}
+  .s1-plaque img{width:40px}
+  .s1-brandname{font-size:11.5px;letter-spacing:.14em;padding-left:12px;background:rgba(245,224,208,.82);padding:6px 10px 6px 12px;border-radius:2px}
+  .s1-main{margin-top:calc(min(46svh,520px) - 108px);max-width:560px}
+  .s1-title{font-size:clamp(28px,7.6vw,40px)}
+  .s1-sub::before,.s1-sub::after{flex-basis:32px}
+  .s1-headline{font-size:clamp(30px,8.2vw,44px);margin:26px 0 16px;max-width:16ch}
+  .s1-cta{width:100%;justify-content:center;margin-top:26px}
+  .s1-anchor{margin-top:30px}
+}
+@media (min-width:640px) and (max-width:1099px){ .s1-content{padding:24px 48px 56px} .s1-cta{width:auto} }
+@media (prefers-reduced-motion:reduce){ .s1-cta,.s1-arrow{transition:none} .s1-cta:hover .s1-arrow{transform:none} }
+/* screen 1 refinements */
+.s1-plaque{width:72px;height:72px}
+.s1-plaque img{width:57px}
+@media (min-width:1100px) and (min-aspect-ratio:5/4){
+  .s1-main{max-width:min(660px,47vw)}
+  .s1-headline{font-size:clamp(36px,3.3vw,54px);max-width:none}
+  .s1-headline span{display:block}
+}
+@media not all and (min-width:1100px) and (min-aspect-ratio:5/4){
+  .s1-plaque{width:52px;height:52px}
+  .s1-plaque img{width:41px}
+  .s1-art{height:min(42svh,500px)}
+  .s1-main{margin-top:calc(min(42svh,500px) - 104px)}
+  .s1-headline{max-width:none;margin:22px 0 14px}
+  .s1-cta{margin-top:22px}
+}
+.s1-headline span{display:block;text-wrap:balance}
+
+/* =====================================================================
+   SCREEN 2 · inside the courtyard (handoff v1)
+   Visual layer only: copy, order and behaviour unchanged.
+   Fixed light palette (photo art), also in dark mode.
+   ===================================================================== */
+.s2{
+  --bg:#F2E9DA; --surface:#FAF5EC; --paper:#FAF5EC; --ivory-2:#E6D8C3; --ink:#292824; --ink-soft:#5A544A;
+  --line:rgba(182,152,117,.55); --sand:#E6D8C3; color-scheme:light;
+  position:relative; overflow:hidden; background:#EDDFCB; color:var(--ink); min-height:100svh;
+}
+.s2-art{position:absolute;inset:0;z-index:0}
+.s2-art img{width:100%;height:100%;object-fit:cover;object-position:left top;display:block}
+.s2::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 62% 70% at 50% 46%, rgba(242,233,218,.88) 0%, rgba(242,233,218,.62) 55%, rgba(242,233,218,.12) 100%)}
+.s2 > *:not(.s2-art){position:relative;z-index:1}
+
+/* top bar: official logo + journey */
+.s2-top{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1180px;margin:0 auto;padding:22px clamp(18px,4vw,48px) 0}
+.cy-brand{display:flex;align-items:center;gap:12px;flex:none}
+.cy-plaque{width:48px;height:48px;border-radius:5px;background:#34564C;box-shadow:inset 0 0 0 1px rgba(182,152,117,.55);display:grid;place-items:center}
+.cy-plaque img{width:38px;height:auto;display:block}
+.cy-brandname{font-size:11.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#292824;padding-left:12px;border-left:1px solid #B69875;line-height:1.3}
+.s2-journey{margin:0;max-width:520px;flex:1;font-style:normal;font-size:16px}
+.s2-journey li{border-bottom:1px solid rgba(182,152,117,.5);color:#5A544A}
+.s2-journey li[aria-current="step"]{color:#34564C;font-weight:500;border-bottom:2px solid #34564C}
+
+.s2-stage{max-width:1080px;padding-top:clamp(28px,5vh,52px)}
+.s2 .h2{color:#243E37;font-size:clamp(34px,4.6vw,56px);display:flex;align-items:center;justify-content:center;gap:22px}
+.s2 .h2::before,.s2 .h2::after{content:"";flex:0 0 clamp(28px,6vw,72px);height:1px;background:#B69875}
+.s2 .lede{color:#3E3A33;font-size:17px;max-width:58ch;margin-bottom:34px}
+.s2 .sec-h{color:#34564C;font-size:15px;letter-spacing:.18em;text-transform:uppercase;font-family:var(--sans);font-weight:500;margin-bottom:18px}
+
+/* four architectural niches */
+.s2 .pillars{gap:clamp(12px,2vw,24px);max-width:960px;margin:0 auto 22px}
+.s2 .pillar{position:relative;gap:10px;padding:30px 14px 18px;border:1px solid rgba(182,152,117,.75);border-radius:999px 999px 6px 6px;
+  background:linear-gradient(180deg,rgba(250,245,236,.96) 0%,rgba(244,236,223,.94) 62%,rgba(234,222,203,.94) 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 10px 24px -18px rgba(74,70,62,.45)}
+.s2 .pillar::before{content:"";position:absolute;inset:7px 7px auto 7px;height:calc(100% - 14px);border:1px solid rgba(182,152,117,.32);border-radius:999px 999px 3px 3px;pointer-events:none}
+.p-art{height:112px;width:100%;display:grid;place-items:center;position:relative}
+.p-art .pz{font-size:46px;line-height:1;color:#34564C;transition:opacity .25s}
+.p-img{max-width:min(128px,92%);max-height:112px;width:auto;height:auto;object-fit:contain;animation:pIn .35s ease both}
+@keyframes pIn{from{opacity:0;transform:translateY(4px) scale(.97)}to{opacity:1;transform:none}}
+.pillar.has-sign .p-art .pz{display:none}
+.pz-sm{display:none;color:#34564C;margin-right:6px;font-size:.95em}
+.pillar.has-sign .pz-sm{display:inline}
+.s2 .pillar label{font-family:var(--serif);font-size:19px;color:#292824;font-weight:500}
+.s2 select{background-color:#FFFDF8;border:1px solid rgba(182,152,117,.85);border-radius:6px;color:#292824;min-height:48px;
+  appearance:none;-webkit-appearance:none;padding-right:34px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2334564C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center}
+.s2 select:hover{border-color:#34564C}
+.s2 select:focus-visible,.s2 input[type=email]:focus-visible{outline:2px solid #34564C;outline-offset:2px}
+
+/* form surface: opaque plaster panel so legal text never sits on the photo */
+.s2-form{max-width:760px;margin:0 auto;background:rgba(250,245,236,.94);border:1px solid rgba(182,152,117,.55);border-radius:8px;padding:clamp(18px,3vw,30px) clamp(16px,3.4vw,36px) clamp(20px,3vw,30px)}
+.s2 .howto{max-width:none;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid rgba(182,152,117,.4);text-align:left}
+.s2 .howto summary{font-size:15px;color:#34564C;text-decoration:none;font-weight:500;min-height:44px;gap:10px;padding:0}
+.s2 .howto summary::before{content:"?";flex:none;width:26px;height:26px;border-radius:50%;border:1px solid #B69875;display:grid;place-items:center;font-family:var(--serif);font-size:15px;color:#34564C}
+.s2 .howto summary::after{border-color:#34564C}
+.s2 .howto-body{font-size:14.5px;color:#4A463E;padding-left:36px}
+.s2 .howto-body a{color:#34564C;font-weight:500;text-underline-offset:3px}
+.s2 .field{max-width:none;margin:0 0 18px}
+.s2 .field label{font-family:var(--serif);font-weight:500;font-size:20px;color:#34564C;margin-bottom:2px}
+.s2 .field .hint{font-size:14px;color:#4A463E}
+.s2 input[type=email]{background:#FFFDF8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='14' viewBox='0 0 18 14'%3E%3Crect x='.8' y='.8' width='16.4' height='12.4' rx='1.5' fill='none' stroke='%238A7556' stroke-width='1.2'/%3E%3Cpath d='M1.5 1.8l7.5 6 7.5-6' fill='none' stroke='%238A7556' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat 14px center;
+  border:1px solid rgba(182,152,117,.85);border-radius:6px;padding-left:44px;min-height:50px}
+.s2 .welcome-back{max-width:none;text-align:left;margin:-8px 0 14px}
+.s2 .consent{max-width:none;margin:0 0 14px;font-size:14px;color:#4A463E;gap:14px}
+.s2 .consent b{color:#292824}
+.s2 .consent a{color:#34564C;font-weight:500;text-underline-offset:3px}
+.s2 .consent input{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:1px 0 0;border:1.5px solid #8A7556;border-radius:4px;background:#FFFDF8;display:grid;place-items:center;cursor:pointer}
+.s2 .consent input:checked{background:#34564C;border-color:#34564C}
+.s2 .consent input:checked::after{content:"";width:6px;height:11px;border:solid #F2E9DA;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.s2 .consent input:focus-visible{outline:2px solid #34564C;outline-offset:3px}
+.s2 .optin{margin-top:0}
+.s2 .error{color:#8C5147;text-align:left;margin:4px 0 10px}
+.s2-cta{background:#34564C!important;color:#F2E9DA!important;border-radius:3px!important;min-height:56px;padding:14px 34px!important;font-family:var(--serif);font-size:19px;font-weight:400;gap:16px;
+  box-shadow:inset 0 0 0 1px rgba(182,152,117,.9), inset 0 0 0 4px #34564C, inset 0 0 0 5px rgba(182,152,117,.35)}
+.s2-cta:hover{background:#243E37!important;box-shadow:inset 0 0 0 1px rgba(182,152,117,.9), inset 0 0 0 4px #243E37, inset 0 0 0 5px rgba(182,152,117,.35)}
+.s2-cta:focus-visible{outline:2px solid #8C5147;outline-offset:4px}
+.s2-arrow{font-family:var(--sans);transition:transform .2s}
+.s2-cta:hover .s2-arrow{transform:translateX(4px)}
+.s2 .disclaimer{max-width:none;margin:22px 0 0;padding:14px 16px;background:rgba(230,216,195,.55);border-radius:6px;font-size:12.5px;color:#4A463E;text-align:left}
+
+/* tablet: 2 × 2 niches */
+@media (max-width:900px){
+  .s2 .pillars{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:560px}
+  .s2-top{flex-direction:column;align-items:flex-start;gap:18px}
+  .s2-journey{width:100%;max-width:none}
+}
+/* mobile: still 2 × 2 (labels and 44px+ targets stay readable) */
+@media (max-width:620px){
+  .s2-art{height:560px;bottom:auto}
+  .s2-art img{-webkit-mask-image:linear-gradient(180deg,#000 50%,transparent 100%);mask-image:linear-gradient(180deg,#000 50%,transparent 100%)}
+  .s2::before{background:linear-gradient(180deg,rgba(242,233,218,.55) 0,rgba(242,233,218,.82) 260px,rgba(237,223,203,0) 560px)}
+  .s2-top{padding:16px 16px 0}
+  .s2-journey{font-size:13.5px;gap:4px}
+  .s2-stage{padding:26px 16px 56px}
+  .s2 .h2{font-size:clamp(30px,8.4vw,38px);gap:12px}
+  .s2 .h2::before,.s2 .h2::after{flex-basis:18px}
+  .s2 .lede{font-size:15.5px;margin-bottom:26px}
+  .s2 .pillars{gap:12px}
+  .s2 .pillar{padding:24px 10px 14px}
+  .p-art{height:84px}
+  .p-img{max-height:84px;max-width:min(100px,90%)}
+  .p-art .pz{font-size:38px}
+  .s2 .pillar label{font-size:17px}
+  .s2 .pillar select{font-size:15px;padding:10px 30px 10px 12px;text-align:left;text-align-last:left;min-height:48px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2334564C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-position:right 10px center}
+  .s2-form{padding:18px 16px 20px}
+  .s2 .howto-body{padding-left:0}
+  .s2-cta{width:100%}
+}
+@media (prefers-reduced-motion:reduce){ .p-img{animation:none} .s2-arrow{transition:none} .s2-cta:hover .s2-arrow{transform:none} }
+/* screen 2 refinements: calmer wash behind text, keep the scene at the edges */
+.s2::before{background:
+  linear-gradient(180deg,rgba(242,233,218,.55) 0,rgba(242,233,218,0) 220px),
+  linear-gradient(90deg,rgba(242,233,218,.30) 0%,rgba(242,233,218,.86) 20%,rgba(242,233,218,.93) 50%,rgba(242,233,218,.86) 80%,rgba(242,233,218,.30) 100%)}
+.s2 .lede{text-wrap:balance}
+.s2-top .cy-brand{background:rgba(242,233,218,.7);padding:6px 12px 6px 6px;border-radius:6px}
+@media (max-width:620px){
+  .s2::before{background:linear-gradient(180deg,rgba(242,233,218,.86) 0,rgba(242,233,218,.9) 300px,rgba(237,223,203,.6) 560px,rgba(237,223,203,0) 620px)}
+  .s2 .h2::before,.s2 .h2::after{display:none}
+  .s2-top .cy-brand{background:none;padding:0}
+}
+.s2::before{background:
+  linear-gradient(180deg,rgba(242,233,218,.7) 0,rgba(242,233,218,0) 260px),
+  linear-gradient(90deg,rgba(242,233,218,.30) 0%,rgba(242,233,218,.88) 20%,rgba(242,233,218,.94) 50%,rgba(242,233,218,.88) 80%,rgba(242,233,218,.30) 100%)}
+@media (max-width:900px){
+  .s2-art{height:min(78vw,620px);bottom:auto}
+  .s2-art img{-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 100%);mask-image:linear-gradient(180deg,#000 45%,transparent 100%)}
+  .s2::before{background:linear-gradient(180deg,rgba(242,233,218,.80) 0,rgba(242,233,218,.86) 40vw,rgba(237,223,203,.5) 70vw,rgba(237,223,203,0) 80vw)}
+  .s2-top .cy-brand{background:none;padding:0}
+}
+.s2-journey li{color:#3E3A33}
+
+/* ---- screen 2 v2: open plotter helper panel + slim disclaimer ---- */
+.s2 .pillars{margin-bottom:22px}
+.helper{max-width:960px;margin:0 auto 22px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0;
+  background:rgba(250,245,236,.92);border:1px solid rgba(182,152,117,.6);border-radius:8px;padding:18px 22px}
+.helper-icon{width:40px;height:30px;color:#8A7556;padding-right:22px;margin-right:22px;border-right:1px solid rgba(182,152,117,.5);box-sizing:content-box;height:44px}
+.helper-text p{margin:0;font-size:14.5px;line-height:1.55;color:#3E3A33}
+.helper-text .helper-h{font-family:var(--serif);font-size:19px;font-weight:600;color:#292824;margin-bottom:3px}
+.helper-text a{color:#34564C;font-weight:500;text-underline-offset:3px}
+.helper-text .helper-tip{font-size:13.5px;font-style:italic;color:#5A544A;margin-top:3px}
+.helper-btn{margin-left:24px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;min-height:46px;padding:10px 20px;border:1.5px solid #34564C;border-radius:6px;color:#34564C;font-weight:500;font-size:15px;text-decoration:none;background:rgba(255,253,248,.7);transition:background .2s,color .2s}
+.helper-btn:hover{background:#34564C;color:#F2E9DA}
+.helper-btn:focus-visible{outline:2px solid #34564C;outline-offset:3px}
+.s2-form{max-width:960px}
+.s2 .disclaimer.s2-disc{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:0;margin:8px 0 18px;padding:12px 18px;background:rgba(230,216,195,.45);border:1px solid rgba(182,152,117,.45);border-radius:6px}
+.disc-i{width:26px;height:26px;border-radius:50%;border:1.4px solid #8A7556;color:#8A7556;display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-weight:600;font-size:15px;margin-right:16px}
+.disc-l{font-size:13.5px;color:#292824;padding-right:16px;margin-right:16px;border-right:1px solid rgba(182,152,117,.5);align-self:stretch;display:flex;align-items:center}
+.s2-disc p{margin:0;font-size:12.5px;line-height:1.55;color:#4A463E}
+@media (max-width:760px){
+  .helper{grid-template-columns:auto 1fr;padding:16px}
+  .helper-icon{grid-row:1;padding-right:0;margin-right:14px;border-right:0;height:30px;width:34px}
+  .helper-text{display:contents}
+  .helper-text .helper-h{grid-column:2;grid-row:1;align-self:center;margin:0}
+  .helper-text p:not(.helper-h){grid-column:1 / -1;margin-top:8px}
+  .helper-text .helper-tip{margin-top:6px}
+  .helper-btn{grid-column:1 / -1;margin:14px 0 0;justify-content:center}
+  .s2 .disclaimer.s2-disc{grid-template-columns:auto 1fr;padding:12px 14px}
+  .disc-l{border-right:0;padding-right:0;margin-right:0}
+  .s2-disc p{grid-column:1 / -1;margin-top:8px}
+}
+
+/* =====================================================================
+   SCREEN 3 · sunlit study (BaZi) → deep-jade reflection room (Tarot)
+   Visual layer only. Fixed light palette for the study (photo art).
+   ===================================================================== */
+.s3{
+  --bg:#F2E9DA; --surface:#FAF5EC; --paper:#FAF5EC; --ivory-2:#E6D8C3; --ink:#292824; --ink-soft:#5A544A;
+  --line:rgba(182,152,117,.55); color-scheme:light;
+  position:relative; overflow:hidden; background:#F2E9DA; color:var(--ink); padding-bottom:clamp(40px,6vw,72px);
+}
+.s3-art{position:absolute;inset:0 0 auto 0;height:min(100vh,980px);z-index:0}
+.s3-art img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block;
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 100%);mask-image:linear-gradient(180deg,#000 55%,transparent 100%)}
+.s3::before{content:"";position:absolute;inset:0 0 auto 0;height:min(100vh,980px);z-index:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(242,233,218,.15) 0%,rgba(242,233,218,.78) 22%,rgba(242,233,218,.86) 50%,rgba(242,233,218,.78) 78%,rgba(242,233,218,.15) 100%)}
+.s3 > *:not(.s3-art){position:relative;z-index:1}
+.s3-stage{max-width:880px;padding-top:clamp(26px,4.5vh,48px);padding-bottom:0}
+.s3 .h2{color:#292824;font-size:clamp(34px,4.8vw,56px)}
+.s3 .lede{color:#3E3A33;font-size:17px;text-wrap:balance;margin-bottom:30px}
+
+/* four soft-square sign cards (whole card flips; back = "Explore the stars") */
+.s3 .chosen{gap:clamp(10px,1.8vw,20px);max-width:760px;margin:0 auto 10px}
+.s3 .flip-inner{width:100%;aspect-ratio:auto;height:clamp(176px,19vw,212px);margin:0}
+.s3 .flip-front,.s3 .flip-back{border-radius:16px}
+.s3 .flip-front{background:linear-gradient(180deg,#FFFCF6 0%,#F6EEE1 100%);border:1px solid rgba(182,152,117,.85);
+  box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 8px 20px -16px rgba(74,70,62,.55);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:12px 8px 12px;gap:0}
+.s3 .ff-art{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+.s3 .flip-front .ff-art img{width:auto!important;height:auto!important;max-width:88%;max-height:100%;object-fit:contain;margin:0}
+.s3 .flip .nm{font-size:clamp(17px,1.8vw,20px);color:#292824;margin-top:6px;line-height:1.2}
+.s3 .flip .lb{font-size:13px;color:#4A463E;line-height:1.4}
+.s3 .flip-back{background:#34564C;border:1px solid #B69875;box-shadow:inset 0 0 0 5px #34564C,inset 0 0 0 6px rgba(182,152,117,.45)}
+.s3 .flip-back i{font-size:clamp(16px,1.7vw,19px);color:#F2E9DA}
+.s3 .flip:hover .flip-front{border-color:#34564C}
+.s3 .flip:focus-visible{outline:none}
+.s3 .flip:focus-visible .flip-inner{outline:2px solid #34564C;outline-offset:4px;border-radius:16px}
+.s3 .tap-hint{font-family:var(--serif);font-style:italic;color:#8C5147;font-size:15px;margin:12px 0 18px}
+
+/* star panel: calm ivory reading surface under the cards */
+.s3 .starpanel{max-width:760px;margin:0 auto 26px;background:#FAF5EC;border:1px solid rgba(182,152,117,.7);border-radius:16px;box-shadow:0 10px 26px -22px rgba(74,70,62,.6)}
+.s3 .starcols li{background:#FFFDF8}
+.s3 .sp-label{color:#8A7556}
+
+/* map header + divider */
+.s3 .map-h{font-size:clamp(28px,3.6vw,40px);color:#292824;margin:34px 0 6px}
+.s3 .sec-sub{font-size:16px;color:#3E3A33;max-width:46ch;text-wrap:balance}
+.cy-divider{display:flex;align-items:center;gap:14px;color:#B69875;margin:18px auto 22px;max-width:760px}
+.cy-divider::before,.cy-divider::after{content:"";flex:1;height:1px;background:rgba(182,152,117,.75)}
+.cy-divider svg{flex:none}
+
+/* life-area accordions: separate ivory rows */
+.s3 .areas{border-top:0;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.s3 .area{border:1px solid rgba(182,152,117,.75);border-radius:14px;background:rgba(250,245,236,.97);box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
+.s3 .area-head{padding:14px 20px 14px 14px;gap:16px}
+.s3 .area-zh{width:46px;height:46px;background:#34564C;color:#F2E9DA;font-size:15px;box-shadow:0 0 0 3px #FAF5EC,0 0 0 4px rgba(182,152,117,.6)}
+.s3 .area[data-open="true"] .area-zh{background:#34564C}
+.s3 .area-theme{font-size:clamp(21px,2.4vw,26px);color:#292824}
+.s3 .chev{border-color:#8A7556}
+.s3 .area-head:focus-visible{outline:2px solid #34564C;outline-offset:2px;border-radius:12px}
+.s3 .area-body{padding:4px 28px 26px 76px;border-top:1px solid rgba(182,152,117,.4);margin:0 18px;padding-left:58px;padding-right:10px}
+.s3 .entry{padding-top:20px}
+.s3 .entry-h{color:#292824}
+.s3 .entry .part h5{color:#34564C}
+.s3 .entry .part p{color:#3E3A33;line-height:1.7}
+.s3 .closer{font-size:18px;color:#3E3A33;margin-top:30px}
+
+/* ---- Tarot: the deep-jade reflection room ---- */
+.s3 .tarot{max-width:1040px;margin:clamp(48px,7vw,80px) auto 0;width:calc(100% - 2 * clamp(16px,4vw,40px));
+  background:#1F3D34 url("assets/tarot-room-1600.webp") center/cover no-repeat;color:#F7F0E6;border-radius:28px;
+  padding:clamp(34px,5vw,60px) clamp(18px,5vw,64px) clamp(34px,5vw,56px);box-shadow:inset 0 0 0 1px rgba(182,152,117,.35)}
+.s3 .tarot .h2{color:#F7F0E6;font-size:clamp(32px,4.4vw,52px);max-width:16ch;margin:0 auto 16px;text-wrap:balance}
+.s3 .tarot .lede{color:rgba(247,240,230,.86);font-size:16.5px;max-width:48ch;margin-bottom:26px}
+.cy-divider-dark{max-width:300px;margin:0 auto 18px;color:#B69875}
+.cy-divider-dark::before,.cy-divider-dark::after{background:rgba(182,152,117,.5)}
+.tarot-cardart{display:block;width:clamp(150px,18vw,190px);margin:0 auto 28px}
+.tarot-cardart img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 18px 34px -18px rgba(0,0,0,.65)}
+.s3 .tarot-actions{gap:14px}
+.t-draw{background:#F7F0E6;color:#292824;border:0;font-family:var(--serif);font-size:18px;font-weight:400;min-width:220px;gap:14px}
+.t-draw:hover{background:#FFFFFF}
+.t-skip{background:transparent;color:#F7F0E6;border:1.5px solid rgba(214,195,166,.85);font-family:var(--serif);font-size:18px;font-weight:400;min-width:220px}
+.t-skip:hover{background:rgba(247,240,230,.08)}
+.t-draw:focus-visible,.t-skip:focus-visible{outline:2px solid #F7F0E6;outline-offset:3px}
+.t-arrow{font-family:var(--sans);transition:transform .2s}
+.t-draw:hover .t-arrow{transform:translateX(4px)}
+.s3 .tarot .one{display:flex;align-items:center;justify-content:center;gap:16px;color:#E8D9BF;font-size:21px;margin:28px 0 6px}
+.s3 .tarot .one::before,.s3 .tarot .one::after{content:"";flex:0 0 clamp(28px,8vw,90px);height:1px;background:rgba(182,152,117,.6)}
+.s3 .tarot .notice{color:rgba(247,240,230,.75);font-size:13.5px;opacity:1;margin:0 auto}
+.s3 .tarot .confirm{color:rgba(247,240,230,.85)}
+.s3 .tarot .pick-h{color:#F7F0E6;margin-top:24px}
+.s3 .tarot .lede + #tarotChoice[hidden] ~ .one{margin-top:4px}
+.s3 .tcard .back{background:#1F3D34}
+.s3 .tcard .back img{border-radius:10px}
+.s3 .tcard{box-shadow:0 12px 24px -14px rgba(0,0,0,.6);border-radius:10px}
+.s3 .tcard:focus-visible{outline:2px solid #F7F0E6;outline-offset:3px}
+.s3 .reading{background:rgba(15,40,33,.35);border:1px solid rgba(182,152,117,.35);border-radius:16px;padding:clamp(20px,4vw,34px);max-width:600px}
+.s3 .reading .rev-h,.s3 .reading h4{color:#D6C3A6}
+.s3 .reading .zh{color:#D6C3A6}
+.s3 .reading .q{color:#F7F0E6}
+.s3 .reading p{color:rgba(247,240,230,.9)}
+.s3 .reading .fine{color:rgba(247,240,230,.75)}
+.s3 #toNext{background:#F7F0E6;color:#292824;font-family:var(--serif);font-size:18px;font-weight:400}
+
+/* tablet & mobile */
+@media (max-width:900px){
+  .s3-art{height:min(78vw,620px)}
+  .s3::before{height:min(78vw,620px);background:linear-gradient(180deg,rgba(242,233,218,.8) 0,rgba(242,233,218,.86) 40vw,rgba(242,233,218,.5) 70vw,rgba(242,233,218,0) 80vw)}
+}
+@media (max-width:620px){
+  .s3-stage{padding:24px 16px 0}
+  .s3 .h2{font-size:clamp(30px,8.6vw,38px)}
+  .s3 .lede{font-size:15.5px}
+  .s3 .chosen{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
+  .s3 .flip-inner{height:178px}
+  .s3 .area-head{padding:12px 14px 12px 10px;gap:12px}
+  .s3 .area-zh{width:40px;height:40px;font-size:13.5px}
+  .s3 .area-body{margin:0 12px;padding:0 4px 22px}
+  .s3 .tarot{border-radius:20px;width:calc(100% - 24px);padding:32px 18px 30px}
+  .s3 .tarot .lede{font-size:15.5px}
+  .tarot-cardart{width:140px}
+  .s3 .tarot-actions{flex-direction:column;align-items:stretch}
+  .t-draw,.t-skip{min-width:0;width:100%}
+}
+@media (prefers-reduced-motion:reduce){ .t-arrow{transition:none} .t-draw:hover .t-arrow{transform:none} }
+.s3 .ff-art{position:relative;flex:1 1 auto;min-height:0;display:block}
+.s3 .flip-front .ff-art img{position:absolute;inset:0;margin:auto;width:auto!important;height:auto!important;max-width:88%;max-height:100%}
+.s3 .flip-front .ff-art .zh{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(34px,4vw,46px)}
+.s3 .flip-front .nm .zh,.s3 .flip-front .lb .zh{font-size:inherit;color:inherit;position:static;display:inline}
+.s3 .flip .nm,.s3 .flip .lb{flex:none}
+/* tarot room art: anchored at top, fades into solid jade so long readings never cross its lines */
+.s3 .tarot{background:linear-gradient(160deg,#21443A 0%,#1F3D34 55%,#18332B 100%);position:relative;isolation:isolate;overflow:hidden}
+.s3 .tarot::before{content:"";position:absolute;inset:0 0 auto 0;aspect-ratio:16/9;z-index:-1;pointer-events:none;
+  background:url("assets/tarot-room-1600.webp") center top/cover no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,#000 50%,transparent 82%);mask-image:linear-gradient(180deg,#000 50%,transparent 82%)}
+@media (max-width:620px){ .s3 .tarot::before{aspect-ratio:3/4} }
+
+/* =====================================================================
+   SCREEN 3 · Tarot room v2 (approved deep-jade room + card back)
+   ===================================================================== */
+.s3 .tarot{
+  background:#163A2B url("assets/tarot-wall.webp") center bottom/cover no-repeat;
+  border-radius:28px;
+  /* illuminated edge + quiet inner glow, outer depth */
+  box-shadow:
+    inset 0 0 0 1px rgba(214,195,166,.42),
+    inset 0 1px 0 0 rgba(247,232,200,.28),
+    inset 0 0 70px 0 rgba(214,195,166,.10),
+    inset 0 -40px 80px -40px rgba(0,0,0,.35),
+    0 30px 60px -36px rgba(22,58,43,.55);
+}
+.s3 .tarot::before{content:none}
+.s3 .tarot::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse 60% 45% at 50% 42%, rgba(232,214,176,.10) 0%, rgba(232,214,176,0) 70%)}
+/* lattice frames at the sides: natural proportions, fading down into the room */
+.t-lat{position:absolute;top:0;width:clamp(48px,10.5%,118px);aspect-ratio:150/906;z-index:-1;pointer-events:none;
+  background-size:100% 100%;background-repeat:no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,#000 70%,transparent 100%)}
+.t-lat-l{left:0;background-image:url("assets/tarot-lattice-l.webp")}
+.t-lat-r{right:0;background-image:url("assets/tarot-lattice-r.webp")}
+
+/* card: soft warm halo + grounded shadow */
+.tarot-cardart{position:relative;width:clamp(160px,19vw,210px);margin:6px auto 30px}
+.tarot-cardart::before{content:"";position:absolute;inset:-18% -30%;z-index:-1;border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(236,214,168,.22) 0%, rgba(236,214,168,.08) 42%, rgba(236,214,168,0) 70%)}
+.tarot-cardart img{display:block;width:100%;height:auto;border-radius:0;box-shadow:none;
+  filter:drop-shadow(0 18px 22px rgba(0,0,0,.45)) drop-shadow(0 0 14px rgba(236,214,168,.16))}
+.s3 .tcard .back{background:transparent}
+.s3 .tcard .back img{object-fit:contain;border-radius:0}
+.s3 .tcard{box-shadow:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4))}
+.s3 .tcard:not(.flipped):hover{filter:drop-shadow(0 10px 14px rgba(0,0,0,.4)) drop-shadow(0 0 10px rgba(236,214,168,.22))}
+.s3 .reading{background:rgba(10,32,24,.38);border-color:rgba(214,195,166,.3)}
+@media (max-width:620px){
+  .t-lat{width:38px}
+  .tarot-cardart{width:150px}
+}
+
+/* ---- Screen 3 accordions: active reading turns muted ember ---- */
+.s3 .area,.s3 .area-zh,.s3 .chev,.s3 .area-head{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .25s ease}
+.s3 .area[data-open="true"]{border-color:rgba(163,74,61,.55);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 0 0 1px rgba(163,74,61,.12)}
+.s3 .area[data-open="true"] .area-zh{background:#A34A3D}
+.s3 .area[data-open="true"] .chev{border-color:#A34A3D}
+.s3 .area[data-open="true"] .area-head{background:linear-gradient(180deg,rgba(163,74,61,.045),rgba(163,74,61,0));border-radius:13px 13px 0 0}
+.s3 .area[data-open="true"] .area-body{border-top-color:rgba(163,74,61,.25)}
+@media (prefers-reduced-motion:reduce){ .s3 .area,.s3 .area-zh,.s3 .chev,.s3 .area-head{transition:none} }
+.t-lat{aspect-ratio:150/756;filter:brightness(.82) saturate(.85);opacity:.92}
+.s3 .tcard{background:transparent;filter:none;aspect-ratio:963/1548}
+.s3 .tcard:not(.flipped):hover{filter:none}
+.s3 .tcard .back{background:transparent;box-shadow:none}
+.s3 .tcard .back img{object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.42))}
+.s3 .tcard:not(.flipped):hover .back img{filter:drop-shadow(0 10px 12px rgba(0,0,0,.42)) drop-shadow(0 0 10px rgba(236,214,168,.25))}
+.s3 .tcard .face{box-shadow:0 12px 24px -12px rgba(0,0,0,.55), inset 0 0 0 1px rgba(182,152,117,.6)}
+
+/* sign cards: same restrained halo language as the Tarot card */
+.s3 .flip-front{
+  background:radial-gradient(ellipse 70% 55% at 50% 40%, rgba(255,246,226,1) 0%, rgba(250,240,222,.9) 45%, rgba(244,234,218,0) 75%), linear-gradient(180deg,#FFFCF6 0%,#F4EBDD 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 0 26px rgba(214,180,120,.16),
+    0 0 0 1px rgba(214,195,166,.25),
+    0 0 26px -2px rgba(214,180,120,.30),
+    0 14px 24px -16px rgba(74,60,40,.45);
+  transition:box-shadow .2s ease,border-color .2s ease}
+.s3 .flip:hover .flip-front,.s3 .flip:focus-visible .flip-front{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.85),
+    inset 0 0 30px rgba(214,180,120,.22),
+    0 0 0 1px rgba(214,195,166,.35),
+    0 0 34px 0 rgba(214,180,120,.40),
+    0 16px 26px -16px rgba(74,60,40,.5)}
+.s3 .flip-front .ff-art img{filter:drop-shadow(0 8px 8px rgba(90,60,30,.18))}
+.s3 .flip-back{box-shadow:inset 0 0 0 5px #34564C,inset 0 0 0 6px rgba(182,152,117,.45),inset 0 0 30px rgba(214,195,166,.12),0 0 26px -2px rgba(214,180,120,.30),0 14px 24px -16px rgba(30,50,40,.5)}
+@media (prefers-reduced-motion:reduce){ .s3 .flip-front{transition:none} }
+
+/* ---- Tarot room v3: teal-jade room + teal card back (approved adjustment) ---- */
+.s3 .tarot{background:#0B3A39 url("assets/tarot-wall-v3.webp") center bottom/cover no-repeat}
+.t-lat-l{background-image:url("assets/tarot-lattice-l-v3.webp")}
+.t-lat-r{background-image:url("assets/tarot-lattice-r-v3.webp")}
+.s3 .tcard{aspect-ratio:864/1241}
+.s3 .reading{background:rgba(4,34,33,.40)}
+
+/* =====================================================================
+   SCREEN 4 · the quiet open threshold (daylight after the Tarot room)
+   Visual layer only. Fixed light palette.
+   ===================================================================== */
+.s4{
+  --bg:#F2E9DA; --surface:#F6F1E7; --paper:#F6F1E7; --ivory-2:#E4DACB; --ink:#292824; --ink-soft:#57514A;
+  --line:rgba(182,152,117,.55); color-scheme:light;
+  position:relative; overflow:hidden; background:#F2E9DA; color:var(--ink); padding-bottom:clamp(40px,6vw,72px);
+}
+.s4-art{position:absolute;inset:0 0 auto 0;height:min(110vh,1100px);z-index:0}
+.s4-art img{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block;filter:saturate(.6) contrast(.94) brightness(1.03);
+  -webkit-mask-image:linear-gradient(180deg,#000 50%,transparent 100%);mask-image:linear-gradient(180deg,#000 50%,transparent 100%)}
+.s4::before{content:"";position:absolute;inset:0 0 auto 0;height:min(110vh,1100px);z-index:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(242,233,218,.55) 0,rgba(242,233,218,0) 240px),
+    linear-gradient(90deg,rgba(242,233,218,.18) 0%,rgba(242,233,218,.86) 22%,rgba(246,241,231,.93) 50%,rgba(242,233,218,.86) 78%,rgba(242,233,218,.18) 100%)}
+.s4 > *:not(.s4-art){position:relative;z-index:1}
+.s4-stage{max-width:820px;padding-top:clamp(36px,6vh,72px);padding-bottom:0}
+
+/* A · opening */
+.s4 .h2{color:#292824;font-size:clamp(36px,5vw,60px);max-width:14ch;margin:0 auto 18px;text-wrap:balance}
+.s4 .lede{color:#3E3A33;font-size:17.5px;max-width:50ch;text-wrap:balance;margin-bottom:14px}
+.s4 .lede-2{font-size:16px;color:#57514A;margin-top:0;margin-bottom:22px}
+.s4 .skip-keep{margin:0 0 clamp(44px,7vh,72px);font-size:14.5px;color:#57514A}
+.s4 .skip-keep .textlink{color:#24575A;font-weight:500}
+.s4 .s4-h{font-size:clamp(26px,3.4vw,34px);color:#292824;display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:8px}
+.s4 .s4-h::before,.s4 .s4-h::after{content:"";flex:0 0 clamp(24px,6vw,64px);height:1px;background:rgba(182,152,117,.75)}
+.s4 .s4-sub{font-size:15.5px;color:#3E3A33;max-width:52ch;text-wrap:balance;margin-bottom:30px}
+
+/* B · offers */
+.s4 .offer{background:#F6F1E7;border:1px solid rgba(182,152,117,.65);border-radius:16px;box-shadow:0 14px 30px -26px rgba(60,50,35,.55);padding:clamp(24px,3.6vw,36px)}
+.s4 .offer h3{color:#292824}
+.s4 .offer p{color:#3E3A33}
+.s4 .price{color:#8A7556}
+.s4 .offer.primary{background:linear-gradient(160deg,#2A6064 0%,#24575A 55%,#1F4D50 100%);color:#F6F1E7;border:1px solid rgba(182,152,117,.45);
+  box-shadow:inset 0 1px 0 rgba(246,241,231,.12),0 22px 40px -28px rgba(20,60,62,.65)}
+.s4 .offer.primary h3,.s4 .offer.primary p{color:#F6F1E7}
+.s4 .offer.primary .price{color:#D6C3A6}
+.s4 .offer.primary .slots{color:#E4DACB}
+.s4 .offer.primary .btn{background:#F6F1E7;color:#292824;border-radius:999px}
+.s4 .offer.primary .btn:hover{background:#FFFFFF}
+.s4 .offer.primary .btn:focus-visible{outline:2px solid #F6F1E7;outline-offset:3px}
+.s4 .testimonial{border-top-color:rgba(214,195,166,.35)}
+.s4 .btn-line{color:#24575A;box-shadow:inset 0 0 0 1.5px #24575A;background:transparent}
+.s4 .btn-line:hover{background:rgba(36,87,90,.07)}
+.s4 .btn-line:focus-visible,.s4 .btn-jade:focus-visible{outline:2px solid #24575A;outline-offset:3px}
+.s4 .offer.report{background:#F6F1E7}
+.s4 .report-thumb{background:#FFFDF8;border-color:rgba(182,152,117,.6);box-shadow:5px 5px 0 #E4DACB,0 10px 18px -12px rgba(60,50,35,.4)}
+.s4 .report-thumb span:first-child{background:#24575A}
+.s4 .offer.report .textlink{color:#24575A;font-weight:500;font-size:15px}
+.s4 .more{border-top:1px solid rgba(182,152,117,.6);margin-top:26px}
+.s4 .more h4{color:#8A7556}
+.s4 .more-item{border-bottom-color:rgba(182,152,117,.45);min-height:56px}
+.s4 .more-item b{color:#292824}
+.s4 .more-item small{color:#57514A}
+.s4 .more-price{color:#8A7556}
+.s4 .more-item:focus-visible{outline:2px solid #24575A;outline-offset:2px;border-radius:6px}
+.s4 .unsure{color:#3E3A33}
+.s4 .unsure a{color:#24575A;font-weight:500;text-underline-offset:3px}
+
+/* C · keepsake: artwork left, approved text + action right */
+.s4 .keep{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(22px,3.6vw,40px);align-items:center;text-align:left;
+  background:linear-gradient(160deg,#F8F2E6 0%,#EFE5D4 100%);border:1px solid rgba(182,152,117,.6);border-radius:18px;
+  padding:clamp(16px,2.4vw,22px) clamp(22px,3.6vw,40px) clamp(16px,2.4vw,22px) clamp(16px,2.4vw,22px);margin:clamp(40px,6vw,64px) 0 0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 22px 40px -30px rgba(60,50,35,.55)}
+.keep-art{border-radius:12px;overflow:hidden;box-shadow:0 18px 30px -18px rgba(40,34,24,.5),0 0 0 1px rgba(182,152,117,.35)}
+.keep-art img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.s4 .keep h3{font-size:clamp(26px,3vw,32px);color:#292824;margin:0 0 8px}
+.s4 .keep p{margin:0 0 10px;max-width:none;color:#3E3A33}
+.s4 .keep-lead{color:#24575A!important}
+.s4 .keep-fine{color:#57514A;font-size:13.5px}
+.s4 .keep .btn{margin-top:10px}
+.s4 .btn-jade{background:#24575A;color:#F6F1E7}
+.s4 .btn-jade:hover{background:#1F4D50}
+
+/* D · community: quiet open doorway */
+.s4 .stayclose{background:rgba(246,241,231,.6);border:1px solid rgba(182,152,117,.5);border-radius:18px;margin-top:20px}
+.door-cue{display:block;margin:0 auto 10px;color:#B69875}
+.s4 .stayclose h3{color:#292824}
+.s4 .stayclose p{color:#3E3A33}
+
+/* E · ending */
+.s4 #backToMap,.s4 #newMap{color:#57514A}
+.s4 .anchor{color:#24575A;display:flex;align-items:center;justify-content:center;gap:16px}
+.s4 .anchor::before,.s4 .anchor::after{content:"";flex:0 0 clamp(24px,6vw,56px);height:1px;background:rgba(182,152,117,.7)}
+
+@media (max-width:900px){
+  .s4-art{height:min(78vw,620px)}
+  .s4::before{height:min(78vw,620px);background:linear-gradient(180deg,rgba(242,233,218,.78) 0,rgba(242,233,218,.86) 40vw,rgba(242,233,218,.5) 70vw,rgba(242,233,218,0) 80vw)}
+}
+@media (max-width:720px){
+  .s4 .keep{grid-template-columns:1fr;padding:14px 14px 24px;text-align:center}
+  .s4 .keep-body{padding:0 8px}
+}
+@media (max-width:620px){
+  .s4-stage{padding:28px 16px 0}
+  .s4 .h2{font-size:clamp(32px,9vw,40px)}
+  .s4 .lede{font-size:16px}
+  .s4 .s4-h::before,.s4 .s4-h::after{display:none}
+  .s4 .offer{border-radius:14px}
+  .s4 .anchor::before,.s4 .anchor::after{flex-basis:18px}
+}
+.s4 .h2{max-width:17ch}
+
+
+/* ---- Screen 4 · Dec 2026: lineup matches the live 2027 Personal Guidance page ---- */
+.offer-tag{display:inline-block;margin:0 0 10px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#8A7556;border:1px solid rgba(182,152,117,.7);background:rgba(255,253,248,.6)}
+.s4 .offer.primary .offer-tag{color:#F6F1E7;border-color:rgba(214,195,166,.6);background:rgba(246,241,231,.08)}
+.offer-meta{display:block;margin-top:4px;font-family:var(--sans);font-size:13.5px;color:#57514A}
+.s4 .offer.primary .offer-meta{color:#E4DACB}
+.offer-note{font-size:13.5px!important;color:#57514A!important}
+
+/* ---- Tarot reveal · final copy (Dec 2026) ---- */
+.s3 .reading .card-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;text-align:center;
+  background:linear-gradient(180deg,#FBF7EF,#F1E7D6);color:#292824;box-shadow:inset 0 0 0 1px rgba(182,152,117,.7),inset 0 0 0 6px #FBF7EF,inset 0 0 0 7px rgba(182,152,117,.45),0 18px 30px -16px rgba(0,0,0,.55)}
+.s3 .reading .card-face i{font-family:var(--serif);font-size:15px;color:#8C5147;font-style:normal;letter-spacing:.06em}
+.s3 .reading .card-face b{font-family:var(--serif);font-weight:500;font-size:19px;line-height:1.2}
+.s3 .reading .t-num{text-align:center;margin:0;font-family:var(--serif);color:#D6C3A6;font-size:15px;letter-spacing:.08em}
+.s3 .reading h3{text-align:center;margin:2px 0 6px}
+.s3 .reading .t-headline{text-align:center;font-family:var(--serif);font-style:italic;font-size:clamp(19px,2.4vw,23px);line-height:1.35;color:#F7F0E6;margin:0 auto 22px;max-width:30ch;text-wrap:balance}
+.s3 .reading h4{margin:22px 0 6px}
+.s3 .reading p{line-height:1.7}
+.s3 .reading .keepwhat{margin-top:30px;padding-top:18px;border-top:1px solid rgba(182,152,117,.35)}
+
+/* ---- step bar: visited steps are clickable ---- */
+.journey .j-step{all:unset;display:block;width:100%;cursor:pointer;text-align:center;box-sizing:border-box}
+.journey li.j-open{border-bottom-color:rgba(52,86,76,.55)}
+.journey li.j-open:hover{color:#34564C;border-bottom-color:#34564C}
+.journey .j-step:focus-visible{outline:2px solid #34564C;outline-offset:4px;border-radius:2px}
+.journey li:not(.j-open):not([aria-current]){opacity:.55}
+/* ---- Screen 4: quieter two-up set under the main offers ---- */
+.more-set{margin:30px 0 0;padding-top:22px;border-top:1px solid rgba(182,152,117,.6)}
+.more-set h4{font-size:12.5px;letter-spacing:.1em;color:#8A7556;font-weight:500;margin:0 0 14px;text-transform:uppercase}
+.mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mini{background:rgba(246,241,231,.75);border:1px solid rgba(182,152,117,.5);border-radius:12px;padding:16px 18px 18px;display:flex;flex-direction:column;align-items:flex-start}
+.mini .offer-tag{margin-bottom:8px;font-size:10.5px;padding:2px 8px}
+.mini h5{font-family:var(--serif);font-weight:500;font-size:18px;line-height:1.25;color:#292824;margin:0 0 4px}
+.mini-price{font-family:var(--serif);color:#8A7556;font-size:15.5px;margin:0 0 8px}
+.mini-price span{font-family:var(--sans);font-size:12.5px;color:#57514A;margin-left:6px}
+.mini p:not(.mini-price):not(.offer-tag){font-size:14px;color:#3E3A33;margin:0 0 12px;line-height:1.5}
+.mini-btn{margin-top:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.3px solid #24575A;color:#24575A;font-size:14px;font-weight:500;text-decoration:none}
+.mini-btn:hover{background:rgba(36,87,90,.07)}
+.mini-btn:focus-visible{outline:2px solid #24575A;outline-offset:3px}
+@media (max-width:560px){ .mini-grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+
+
+<!-- ================= SCREEN 1 · ENTER ================= -->
+<section id="s-enter" class="s1" aria-label="Welcome">
+  <picture class="s1-art" aria-hidden="true">
+    <source type="image/webp" srcset="assets/s1-bg-900.webp 900w, assets/s1-bg-1448.webp 1448w" sizes="(min-width:1100px) 75vw, 100vw">
+    <img src="assets/s1-bg-1448.jpg" width="1448" height="1086" alt="" fetchpriority="high" decoding="async">
+  </picture>
+
+  <div class="s1-content">
+    <header class="s1-brand">
+      <span class="s1-plaque"><picture><source type="image/webp" srcset="assets/ecmh-logo.webp"><img src="assets/ecmh-logo.png" width="240" height="195" alt="EC Metaphysics logo"></picture></span>
+      <span class="s1-brandname">EC Metaphysics Holistic</span>
+    </header>
+
+    <div class="s1-main">
+      <h1 class="s1-title">The Courtyard</h1>
+      <p class="s1-sub"><span>Your 2027 Personal Map</span></p>
+
+      <p class="s1-headline"><span>The year ahead is one thing.</span> <span>What it means for you is another.</span></p>
+      <p class="s1-copy">You’ve explored 2027 with us. Now, take it a little further.</p>
+      <p class="s1-copy">Step inside for a more personal perspective on the year ahead — and a moment to reflect on what comes next.</p>
+
+      <button class="s1-cta" type="button" id="goDiscover">Enter The Courtyard <span class="s1-arrow" aria-hidden="true">→</span></button>
+
+      <p class="s1-anchor">Your stars are the forecast, not your fate.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCREEN 2 · DISCOVER ================= -->
+<section id="s-discover" class="s2" aria-label="Your four pillars" hidden>
+  <picture class="s2-art" aria-hidden="true">
+    <source type="image/webp" srcset="assets/s2-bg-900.webp 900w, assets/s2-bg-1600.webp 1600w" sizes="100vw">
+    <img src="assets/s2-bg-1600.jpg" width="1600" height="950" alt="" decoding="async">
+  </picture>
+  <div class="s2-top">
+    <div class="cy-brand">
+      <span class="cy-plaque"><picture><source type="image/webp" srcset="assets/ecmh-logo.webp"><img src="assets/ecmh-logo.png" width="240" height="195" alt="EC Metaphysics logo"></picture></span>
+      <span class="cy-brandname">EC Metaphysics Holistic</span>
+    </div>
+    <ol class="journey s2-journey"><li>Enter</li><li aria-current="step">Discover</li><li>Reflect</li><li>Move forward</li></ol>
+  </div>
+  <div class="stage s2-stage">
+  <h2 class="h2">Let’s make this personal.</h2>
+  <p class="lede">Select the animal sign for each of your four BaZi pillars to explore your 2027 outlook.</p>
+
+  <h3 class="sec-h">Your Four Pillars</h3>
+  <div class="pillars" id="pillarInputs"></div>
+  <div class="helper">
+    <svg class="helper-icon" aria-hidden="true" viewBox="0 0 40 30" width="40" height="30"><rect x="6" y="3" width="28" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 25h36l-2.5 2.5h-31z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    <div class="helper-text">
+      <p class="helper-h">Not sure where to find your signs?</p>
+      <p>Use our <a id="plotterLink" href="#" target="_blank" rel="noopener">recommended BaZi plotter</a> to find your four animal signs, then come back to select them here.</p>
+      <p class="helper-tip">Look for the animal signs under the Hour, Day, Month and Year columns of your BaZi chart.</p>
+    </div>
+    <a class="helper-btn" id="plotterBtn" href="#" target="_blank" rel="noopener" data-track="plotter_click">Open BaZi Plotter <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <div class="s2-form">
+
+  <div class="field">
+    <label for="email">Your email</label>
+    <p class="hint">We use this to give you access and keep your map connected to you.</p>
+    <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+  </div>
+  <p class="welcome-back" id="welcomeBack" hidden>Welcome back. Your signs are filled in.</p>
+
+  <label class="consent">
+    <input type="checkbox" id="consent">
+    <span><b>Privacy acknowledgement</b><br>I agree to ECMH using my email address and selected BaZi animal signs to provide this Personal Map experience, as described in the <a id="privacyLink" href="#" target="_blank" rel="noopener">Privacy Notice</a>.</span>
+  </label>
+  <label class="consent optin">
+    <input type="checkbox" id="optin">
+    <span><b>Optional</b><br>Send me occasional updates and reflections from ECMH through 2027.</span>
+  </label>
+
+  <div class="disclaimer s2-disc"><span class="disc-i" aria-hidden="true">i</span><b class="disc-l">Disclaimer</b><p>Your Personal Map offers a general interpretive overview based on your selected BaZi pillars. It is intended for personal reflection and awareness, not as a guarantee of future outcomes or a substitute for professional medical, financial or other advice. Your decisions remain yours.</p></div>
+  <p class="error" id="formError" role="alert"></p>
+  <div class="center"><button class="btn btn-ember s2-cta" type="button" id="generate">Generate My Personal Map <span class="s2-arrow" aria-hidden="true">→</span></button></div>
+  </div>
+  </div>
+</section>
+
+<!-- ================= SCREEN 3 · EXPLORE & REFLECT ================= -->
+<section id="s-map" class="s3" aria-label="Your 2027 Personal Map" hidden>
+  <picture class="s3-art" aria-hidden="true">
+    <source type="image/webp" srcset="assets/s3-bg-900.webp 900w, assets/s3-bg-1600.webp 1600w" sizes="100vw">
+    <img src="assets/s3-bg-1600.jpg" width="1600" height="900" alt="" decoding="async">
+  </picture>
+  <div class="s2-top">
+    <div class="cy-brand">
+      <span class="cy-plaque"><picture><source type="image/webp" srcset="assets/ecmh-logo.webp"><img src="assets/ecmh-logo.png" width="240" height="195" alt="EC Metaphysics logo"></picture></span>
+      <span class="cy-brandname">EC Metaphysics Holistic</span>
+    </div>
+    <ol class="journey s2-journey"><li>Enter</li><li>Discover</li><li aria-current="step">Reflect</li><li>Move forward</li></ol>
+  </div>
+  <div class="stage s3-stage">
+  <h2 class="h2">Your 2027, at a Glance</h2>
+  <p class="lede">Four pillars. Four areas of life. A more personal perspective on the year ahead.</p>
+
+  <div class="chosen" id="chosen"></div>
+  <p class="tap-hint">Tap a sign to reveal its stars</p>
+  <div id="starPanel"></div>
+
+  <h3 class="sec-h map-h">Explore Your Personal Map</h3>
+  <p class="sec-sub">Explore each area to see what it may bring and what deserves your attention.</p>
+  <div class="cy-divider" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.2"><rect x="7" y="7" width="10" height="10" transform="rotate(45 12 12)"/><circle cx="12" cy="5" r="2.6"/><circle cx="12" cy="19" r="2.6"/><circle cx="5" cy="12" r="2.6"/><circle cx="19" cy="12" r="2.6"/></g></svg></div>
+  <div class="areas" id="areas"></div>
+  <p class="closer">Your stars are the forecast, not your fate.</p>
+  </div>
+
+  <div class="tarot" id="tarot">
+    <span class="t-lat t-lat-l" aria-hidden="true"></span><span class="t-lat t-lat-r" aria-hidden="true"></span>
+    <div class="cy-divider cy-divider-dark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><g fill="none" stroke="currentColor" stroke-width="1.2"><rect x="7" y="7" width="10" height="10" transform="rotate(45 12 12)"/><circle cx="12" cy="5" r="2.6"/><circle cx="12" cy="19" r="2.6"/><circle cx="5" cy="12" r="2.6"/><circle cx="19" cy="12" r="2.6"/></g></svg></div>
+    <h2 class="h2">Now, turn your attention inward.</h2>
+    <p class="lede">You’ve explored the year ahead.<br>What about the way you’re approaching life right now?<br>Take a moment to draw one Tarot card, an invitation to reflect, not a prediction.</p>
+
+    <div id="tarotChoice">
+      <div class="tarot-cardart" aria-hidden="true"><img src="assets/tarot-back-v3.webp" width="420" height="603" alt=""></div>
+      <div class="tarot-actions">
+        <button class="btn t-draw" type="button" id="drawBtn">Draw My Card <span class="t-arrow" aria-hidden="true">→</span></button>
+        <button class="btn t-skip" type="button" id="skipBtn">Skip &amp; Continue</button>
+      </div>
+    </div>
+    <p class="one">One card. One reflection.</p>
+    <p class="notice">Your one-card experience is available now. Choose to draw or skip before moving forward.</p>
+    <div id="skipConfirm" class="confirm" hidden>
+      <p>Skipping uses your one card for this event. You won’t be able to draw later.</p>
+      <div class="tarot-actions">
+        <button class="btn btn-line" type="button" id="skipYes">Skip my card</button>
+        <button class="textlink" type="button" id="skipNo">Go back</button>
+      </div>
+    </div>
+
+    <div id="tarotPick" hidden>
+      <h3 class="pick-h">Choose one card.</h3>
+      <p class="lede" style="margin-bottom:0">There’s no right or wrong choice.</p>
+      <div class="fan" id="fan"></div>
+    </div>
+
+    <div class="reading" id="reading" hidden></div>
+    <div id="tarotDone" class="center" hidden style="margin-top:28px">
+      <button class="btn btn-ember" type="button" id="toNext">Continue</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCREEN 4 · MOVE FORWARD ================= -->
+<section id="s-next" class="s4" aria-label="Your next step" hidden>
+  <picture class="s4-art" aria-hidden="true">
+    <source type="image/webp" srcset="assets/s4-bg-700.webp 700w, assets/s4-bg-1200.webp 1200w" sizes="100vw">
+    <img src="assets/s4-bg-1200.jpg" width="1200" height="1313" alt="" decoding="async">
+  </picture>
+  <div class="s2-top">
+    <div class="cy-brand">
+      <span class="cy-plaque"><picture><source type="image/webp" srcset="assets/ecmh-logo.webp"><img src="assets/ecmh-logo.png" width="240" height="195" alt="EC Metaphysics logo"></picture></span>
+      <span class="cy-brandname">EC Metaphysics Holistic</span>
+    </div>
+    <ol class="journey s2-journey"><li>Enter</li><li>Discover</li><li>Reflect</li><li aria-current="step">Move forward</li></ol>
+  </div>
+  <div class="stage s4-stage">
+  <h2 class="h2">Your next chapter is yours to shape.</h2>
+  <p class="lede">You’ve explored what 2027 may bring. Now, what will you choose to do with that perspective?</p>
+  <p class="lede lede-2">Your Personal Map offers an overview of the year ahead. But your circumstances, choices and the timing of important decisions deserve a closer look.</p>
+  <p class="skip-keep">Happy with your map? <button class="textlink" type="button" id="jumpKeep">Continue to your keepsake</button></p>
+
+  <h3 class="s4-h">Explore Your Next Step</h3>
+  <p class="s4-sub">Whether you’re navigating an important decision, planning your year or simply looking for greater clarity, there’s more than one way to explore what comes next.</p>
+
+  <div class="offer primary">
+    <p class="offer-tag">Favourite</p>
+    <h3>2027 Personal Consult</h3>
+    <p class="price">RM315 <span class="offer-meta">60-min online session</span></p>
+    <p>Talk through what 2027 means for you.</p>
+    <p class="slots" id="slotsP5" hidden></p>
+    <a class="btn btn-ember" id="p5Link" href="#" target="_blank" rel="noopener" data-track="consult_click">Book the consult</a>
+    <blockquote class="testimonial" id="testimonial" hidden><p id="tQuote"></p><cite id="tName"></cite></blockquote>
+  </div>
+
+  <div class="offer">
+    <p class="offer-tag">Best value</p>
+    <h3>2027 Tarot + Personal Consult</h3>
+    <p class="price">RM468 <span class="offer-meta">2 × 60-min online sessions · RM503 if purchased separately</span></p>
+    <p>Two perspectives for an important crossroads.</p>
+    <a class="btn btn-line" id="p6Link" href="#" target="_blank" rel="noopener" data-track="package_click">Book the package</a>
+  </div>
+
+  <div class="more-set">
+    <h4>More from ECMH</h4>
+    <div class="mini-grid">
+      <div class="mini">
+        <h5>2027 12-Month Tarot Reading</h5>
+        <p class="mini-price">RM188 <span>60-min online session</span></p>
+        <p>A year of personal reflection, guided by Tarot.</p>
+        <a class="mini-btn" id="c1Link" href="#" target="_blank" rel="noopener" data-track="tarot_click">Book the tarot</a>
+      </div>
+      <div class="mini">
+        <p class="offer-tag">Coming soon</p>
+        <h5>Alignment Map, 2027 Edition</h5>
+        <p class="mini-price">RM308 <span>Personalised digital PDF</span></p>
+        <p>Your personal guide to navigating 2027.</p>
+        <a class="mini-btn" id="p4Link" href="#" target="_blank" rel="noopener" data-track="map_notify_click">Notify me</a>
+      </div>
+    </div>
+  </div>
+
+  <p class="unsure">Not sure which fits you? <a id="contactLink" href="#" target="_blank" rel="noopener" data-track="contact_click">Message us</a> and we’ll help you choose.</p>
+
+  <div class="keep" id="keep">
+    <div class="keep-art" aria-hidden="true"><picture><source type="image/webp" srcset="assets/keepsake-art.webp"><img src="assets/keepsake-art.jpg" width="960" height="720" alt="" decoding="async"></picture></div>
+    <div class="keep-body">
+    <h3>Keep Your Map Close</h3>
+    <p class="keep-lead">A little reminder of what you’ve discovered, and what you want to carry forward.</p>
+    <p>Save a keepsake card featuring your four animal signs and one key action for each area of life.</p>
+    <p class="keep-fine">Your full Personal Map will remain accessible here using the same email until <span id="closeDate"></span>.</p>
+    <button class="btn btn-jade" type="button" id="keepBtn">Save My Keepsake Card</button>
+    </div>
+  </div>
+
+  <div class="stayclose">
+    <svg class="door-cue" aria-hidden="true" viewBox="0 0 64 40" width="64" height="40"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M2 39h60"/><path d="M14 39V20a18 18 0 0 1 36 0v19"/><path d="M22 39V22a10 10 0 0 1 20 0v17" opacity=".55"/><path d="M28 39l-3 0M32 39v-6M36 39l3 0" opacity=".45"/></g></svg>
+    <h3>Stay Close Through 2027</h3>
+    <p class="keep-lead">The year will continue to unfold, and so will your journey.</p>
+    <p>Join the ECMH community for insights, reminders and reflections to support you along the way.</p>
+    <a class="btn btn-line" id="communityLink" href="#" target="_blank" rel="noopener" data-track="community_click">Join the Community</a>
+  </div>
+
+  <div class="center" style="margin-top:26px"><button class="textlink" type="button" id="backToMap">Back to My Personal Map</button></div>
+  <div class="center" style="margin-top:10px"><button class="textlink" type="button" id="newMap" data-track="new_map">Start a New Map</button></div>
+  <p class="anchor">Your stars are the forecast, not your fate.</p>
+  </div>
+</section>
+
+<div class="modal" id="keepModal" hidden role="dialog" aria-modal="true" aria-label="Your keepsake card">
+  <div class="modal-box">
+    <img id="keepImg" alt="Your 2027 keepsake card">
+    <p class="hint">On your phone, press and hold the image to save it.</p>
+    <div class="modal-actions">
+      <a class="btn btn-ember" id="keepDl" download="my-2027-courtyard-card.png">Download image</a>
+      <button class="btn btn-line" type="button" id="keepClose">Close</button>
+    </div>
+  </div>
+</div>
+<script>
+/* =====================================================================
+   SETTINGS: fill these in
+   ===================================================================== */
+const SETTINGS = {
+  EVENT_ID: "ember-earth-2027",
+  ACCESS_CLOSES: "31 March 2027",
+  PLOTTER_LINK: "https://chinesemetasoft.com/BaZi/Free",   // approved external BaZi plotter
+  P5_LINK: "https://hitpay.link/3ne1gz?express_checkout=true",   // HitPay: 2027 Personal Consult (RM315)
+  P6_LINK: "https://hitpay.link/fvly1u?express_checkout=true",   // HitPay: 2027 Tarot + Personal Consult (RM468)
+  P4_LINK: "https://www.ecmetaphysics.com/2027-personal-guidance", // Alignment Map: coming soon, "Notify me" form is on this page
+  C1_LINK: "https://hitpay.link/liiyoj?express_checkout=true",   // HitPay: Cindy's 2027 12-Month Tarot Reading (RM188)
+  PRIVACY_LINK: "#",        // hidden Wix page with the Privacy Notice
+  SHOW_SLOTS: false,        // only switch on with real remaining numbers
+  SLOTS_LEFT: { P5: 25, P6: 10 },
+  SOCIAL_HANDLE: "@ecmetaphysics.holistic",
+  COMMUNITY_LINK: "https://www.ecmetaphysics.com/community",
+  CONTACT_LINK: "https://wa.link/ju315a",   // WhatsApp, pre-filled message
+  KIT_FORM_ALL: "10365398",    // Kit form "The Courtyard": every sign-up (Courtyard emails only)
+  KIT_FORM_UPDATES: "10365419",        // Kit form "The Courtyard · Updates": only people who tick the updates box (marketing)
+  TESTIMONIAL: { quote: "What makes Esther different from others is her approach—practical spirituality that is straightforward and non-superstitious.", name: "Bernice Ng, Singapore" },     // leave blank to hide; add a real quote with permission
+  ASSETS: {                 // drop in final artwork URLs; blanks use the built-in placeholders
+    CARD_BACK: "assets/tarot-back-v3.webp",
+    LOGO_CARD: "assets/ecmh-logo.png",       // logo on the keepsake card
+    QR_FOLLOW: "assets/qr-instagram.png",    // keepsake QR: opens instagram.com/ecmetaphysics.holistic   // logo + backgrounds live in assets/ (see body.html)
+    P4_SAMPLE: "",          // image of a sample report page
+    ANIMALS: Object.fromEntries(["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"].map(a=>[a,`animals/${a}.webp`]))
+  }
+};
+
+/* =====================================================================
+   COPY: the only source for the results (project file claude/courtyard-2027-copy.json).
+   Shown exactly as written. Do not edit text here; edit the JSON and rebuild.
+   ===================================================================== */
+const COPY = {"title": "The Courtyard — 2027 Animal Sign Webpage Copy", "pillarMapping": {"career": ["year", "month"], "wealth": ["month", "hour"], "health": ["day", "hour"], "relationships": ["day", "hour"]}, "pillarNotes": {"career.year": "wider reach: network, reputation, industry", "career.month": "the office, daily work", "wealth.month": "income through work", "wealth.hour": "investments, long-term plans", "health.day": "body and self", "health.hour": "mind", "relationships.day": "spouse, partner", "relationships.hour": "children"}, "displayRule": "An entry applies only when the animal sign sits in that pillar of the person's chart. Not independent results to display all at once.", "signs": {"Rat": {"chinese": "子", "areas": {"career": {"label": "Career · 事業", "pillars": {"year": {"headline": "Make Connections, Keep Your Boundaries", "whatMayBring": "Your social appeal and visibility may help you connect with influential people beyond your immediate circle. These relationships could open doors, although gossip and minor disagreements may distract you from the opportunities.", "whereToPutEffort": "Seek introductions and guidance from experienced people. Keep your professional boundaries clear and avoid getting drawn into unnecessary drama."}, "month": {"headline": "Support from Above, Friction Around You", "whatMayBring": "A senior figure may recognise your potential or support your work. However, office politics, misunderstandings or sudden project changes could create complications, even when things appear to be progressing well.", "whereToPutEffort": "Ask management for support when needed. Document important agreements, maintain professional relationships and prepare for changes in your plans."}}}, "wealth": {"label": "Wealth · 財富", "pillars": {"month": {"headline": "Small Expenses, Bigger Consequences", "whatMayBring": "Your finances may be affected less by major events and more by small, recurring work-related expenses. Individually, these costs may seem insignificant, but they can gradually reduce what you have available.", "whereToPutEffort": "Review everyday and business expenses. Consider redirecting unnecessary spending towards skills, useful tools or professional connections."}, "hour": {"headline": "Protect Your Long-Term Plans", "whatMayBring": "Attractive opportunities, hobbies or personal interests may tempt you to spend or invest impulsively. Unexpected costs and delays could also affect longer-term financial plans.", "whereToPutEffort": "Set clear spending limits, review financial commitments carefully and seek experienced advice before making significant investment decisions."}}}, "health": {"label": "Health · 健康", "pillars": {"day": {"headline": "Don't Overlook the Small Things", "whatMayBring": "Unexpected disruptions, stress or minor health concerns may require more attention than anticipated. Having reliable support and responding early could help you manage difficulties more effectively.", "whereToPutEffort": "Maintain consistent routines, take sensible safety precautions and seek appropriate professional guidance when health concerns arise."}, "hour": {"headline": "Keep Your Mind from Getting Scattered", "whatMayBring": "Unexpected events or interpersonal misunderstandings may unsettle you. With many ideas competing for attention, you might find it harder to maintain focus or feel understood by others.", "whereToPutEffort": "Keep a steady routine, address misunderstandings early and channel your creative attention into one manageable project at a time."}}}, "relationships": {"label": "Relationships · 感情", "pillars": {"day": {"headline": "Attraction Is Easy. Understanding Takes Effort.", "whatMayBring": "Your personal charm may bring romantic attention or opportunities to strengthen an existing relationship. Yet small irritations, assumptions or repeated disagreements could gradually create emotional distance.", "whereToPutEffort": "Make time for shared experiences. Communicate directly, pause before reacting and avoid letting outside opinions interfere with your relationship."}, "hour": {"headline": "Listen Before You Lead", "whatMayBring": "You may have a positive influence on your children or younger family members. However, differences in expectations or communication styles could create resistance or emotional distance.", "whereToPutEffort": "Make room for one-to-one conversations. Listen before offering advice, communicate your intentions clearly and guide without becoming overly controlling."}}}}}, "Ox": {"chinese": "丑", "areas": {"career": {"label": "Career · 事業", "pillars": {"year": {"headline": "Step Back from Unnecessary Conflict", "whatMayBring": "Changes in your wider circle may bring strained connections, rumours or disagreements over commitments. Not every relationship will remain as it was, and reacting in anger could make an unsettled situation harder.", "whereToPutEffort": "Observe before responding. Set quiet boundaries, step away from draining connections and seek a trusted mediator when needed."}, "month": {"headline": "Adjust the Plan, Not Your Worth", "whatMayBring": "Projects, contracts or workplace arrangements may face delays or unexpected changes. Pushing harder for immediate recognition could add to the frustration, while behind-the-scenes work may offer a more productive path.", "whereToPutEffort": "Strengthen your skills, improve existing processes and reassess plans that are no longer working rather than forcing a major move."}}}, "wealth": {"label": "Wealth · 財富", "pillars": {"month": {"headline": "Keep Work-Related Costs in Check", "whatMayBring": "Professional expenses, project commitments or setbacks may put pressure on your available resources. Financial demands connected to work could become harder to manage if you take on unnecessary risks.", "whereToPutEffort": "Track spending closely, keep commitments realistic and avoid stretching your budget to rescue an uncertain project."}, "hour": {"headline": "Protect What You Have Built", "whatMayBring": "Household obligations, long-term plans or investment decisions may involve greater financial uncertainty. Unexpected costs or delays could make aggressive commitments difficult to sustain.", "whereToPutEffort": "Maintain an emergency reserve, organise financial records and seek qualified advice before major commitments. Prioritise security over speculative opportunities."}}}, "health": {"label": "Health · 健康", "pillars": {"day": {"headline": "Slow Down and Protect Your Energy", "whatMayBring": "Physical strain, frustration and emotional heaviness may make it harder to maintain your usual rhythm. Rushing or taking unnecessary physical risks could add to that burden.", "whereToPutEffort": "Give your body room to recover, manage stress early and take sensible safety precautions. Rest matters, especially when you already feel depleted."}, "hour": {"headline": "Release the Need to Control Everything", "whatMayBring": "Disappointment, overthinking or a sense that your efforts are not appreciated may weigh on your mind. Trying to manage every outcome could leave you mentally exhausted.", "whereToPutEffort": "Keep steady routines, make time for quiet interests and practise stepping back from situations you cannot control."}}}, "relationships": {"label": "Relationships · 感情", "pillars": {"day": {"headline": "Choose Gentle Repair Over Reaction", "whatMayBring": "Misunderstandings, changing plans or emotional distance may test a close relationship. Old concerns about trust could resurface, but difficulty does not automatically mean a bond is beyond repair.", "whereToPutEffort": "Listen before deciding, make small gestures of care and allow plans to change. If single, give new connections time to develop."}, "hour": {"headline": "Make Room for Understanding", "whatMayBring": "Children or younger family members may seem distant, resistant or less appreciative than usual. Differences in expectations could lead to misunderstandings.", "whereToPutEffort": "Listen patiently, stay involved in their education or development and seek guidance where useful. Avoid turning financial help into an automatic obligation."}}}}}, "Tiger": {"chinese": "寅", "areas": {"career": {"label": "Career · 事業", "pillars": {"year": {"headline": "Lead with Influence, Not Ego", "whatMayBring": "Your visibility and authority within your wider network may grow, creating opportunities to lead or represent others. Pride, disputes or administrative matters could complicate that recognition.", "whereToPutEffort": "Collaborate with capable people, keep public and official dealings organised and get professional help with permits, tax or compliance questions."}, "month": {"headline": "Step Up Without Doing It All", "whatMayBring": "Your work may attract recognition, greater responsibility or an opportunity for advancement. The same progress could bring heavier demands and mental fatigue if everything depends on you.", "whereToPutEffort": "Explore the role or title on offer, build a dependable team and delegate work that does not require your direct attention."}}}, "wealth": {"label": "Wealth · 財富", "pillars": {"month": {"headline": "Growth Comes with More to Manage", "whatMayBring": "New income streams, commercial opportunities or better pay may emerge through your professional position. More opportunity may also mean more moving parts and responsibilities.", "whereToPutEffort": "Coordinate the work carefully, delegate where appropriate and seek accounting support to manage income and obligations clearly."}, "hour": {"headline": "Build Wealth with Discipline", "whatMayBring": "Long-term asset-building may look promising, but overconfidence, draining commitments or unclear agreements could undermine progress. Opportunity alone is not a reason to rush.", "whereToPutEffort": "Review projections and contracts, keep personal lending boundaries clear and consult qualified professionals before significant financial decisions."}}}, "health": {"label": "Health · 健康", "pillars": {"day": {"headline": "Your Ambition Needs Recovery Time", "whatMayBring": "A busy year may put greater demands on your sleep, digestion and everyday energy. Carrying everyone else's concerns could also leave you feeling depleted.", "whereToPutEffort": "Protect regular meals and sleep, take breaks after stressful days and set boundaries around commitments that repeatedly drain you."}, "hour": {"headline": "Make Ambition Sustainable", "whatMayBring": "Strong expectations, perfectionism and multiple responsibilities may keep your mind active long after work ends. Planning can help, but excessive control may become exhausting.", "whereToPutEffort": "Use clear schedules, ask for guidance and reduce the number of things you personally need to oversee."}}}, "relationships": {"label": "Relationships · 感情", "pillars": {"day": {"headline": "Make Space for Shared Joy", "whatMayBring": "Celebrations, milestones or a more secure connection may be possible in your intimate life. Yet pride, sharp words or an overloaded schedule could take away from those moments.", "whereToPutEffort": "Plan time together, celebrate progress and handle disagreements with respect rather than a need to be right. If single, stay socially open."}, "hour": {"headline": "Encourage Their Growth", "whatMayBring": "Children may bring happy developments and respond well to your guidance, though their needs can also demand time and energy.", "whereToPutEffort": "Support their interests, help them build discipline and guide them generously rather than turning every interaction into an instruction."}}}}}, "Rabbit": {"chinese": "卯", "areas": {"career": {"label": "Career · 事業", "pillars": {"year": {"headline": "Visibility Calls for Diplomacy", "whatMayBring": "Influential people may notice your abilities and give you a wider platform. Increased recognition may also attract jealousy, arguments or unwanted attention.", "whereToPutEffort": "Develop your professional profile, handle public interactions tactfully and avoid becoming involved in gossip or disputes that do not concern you."}, "month": {"headline": "Take the Lead, Choose Your Battles", "whatMayBring": "Leadership and business opportunities may become more visible at work. However, competitive colleagues or tense workplace dynamics could turn promising progress into unnecessary conflict.", "whereToPutEffort": "Speak up for opportunities, document important decisions, involve trusted allies and avoid fighting every battle alone."}}}, "wealth": {"label": "Wealth · 財富", "pillars": {"month": {"headline": "Let Competence Support Your Income", "whatMayBring": "Your skills and professional timing may create opportunities for better earnings. Yet questionable partners, risky deals or poor financial oversight could offset those gains.", "whereToPutEffort": "Make your value visible, save consistently and ask for help early when assessing agreements or new financial commitments."}, "hour": {"headline": "Grow Carefully, Secure What Matters", "whatMayBring": "Long-term saving and asset-building may be worth developing, though unexpected expenses, security concerns or uneven results could interrupt progress.", "whereToPutEffort": "Review investments carefully, strengthen financial and home security, and avoid speculative decisions made in an emotional moment."}}}, "health": {"label": "Health · 健康", "pillars": {"day": {"headline": "Protect Yourself While Moving Forward", "whatMayBring": "A demanding pace could increase fatigue or make everyday safety easier to overlook. Stress, self-doubt and physical strain may also compete for your attention.", "whereToPutEffort": "Slow down when needed, maintain health routines and seek support rather than managing worries alone. Take sensible precautions during physical activities and travel."}, "hour": {"headline": "Give Your Mind One Clear Focus", "whatMayBring": "Your mind may feel sharp but restless, especially when plans change or results are inconsistent. Too many simultaneous ideas could become mentally draining.", "whereToPutEffort": "Choose one priority at a time, reduce unnecessary multitasking and allow difficult feelings to pass before making decisions."}}}, "relationships": {"label": "Relationships · 感情", "pillars": {"day": {"headline": "Strengthen Trust, Not Defensiveness", "whatMayBring": "Your charm and reliability may deepen connections, but attraction, disagreements or defensive reactions could test trust. Help may be available when you choose to talk openly.", "whereToPutEffort": "Communicate with compassion, maintain clear boundaries and make time for shared routines that reinforce the relationship."}, "hour": {"headline": "Lead with Patience at Home", "whatMayBring": "Children may show strong personalities or resist direction, even as their abilities and interests become more visible. Communication friction can escalate when everyone insists on their own way.", "whereToPutEffort": "Set clear expectations, teach accountability calmly and give their wellbeing and everyday safety appropriate attention."}}}}}, "Dragon": {"chinese": "辰", "areas": {"career": {"label": "Career · 事業", "pillars": {"year": {"headline": "Expand Your Circle Thoughtfully", "whatMayBring": "Travel, new connections or a change of environment may bring fresh opportunities. Alongside this movement, concerns involving elders or misunderstandings in your wider circle may need attention.", "whereToPutEffort": "Attend relevant events, communicate carefully in groups and share family responsibilities rather than taking them all on yourself."}, "month": {"headline": "Progress Through Movement", "whatMayBring": "A new role, business travel or broader professional reach may support growth. The main complication may come from office politics, unclear wording or contractual details.", "whereToPutEffort": "Explore promising opportunities, keep communications in writing and have important proposals or contracts checked before committing."}}}, "wealth": {"label": "Wealth · 財富", "pillars": {"month": {"headline": "Opportunities Beyond Your Usual Routine", "whatMayBring": "Professional movement, recognition or a new responsibility may create avenues for additional income. However, the details behind an offer still matter.", "whereToPutEffort": "Stay open to relevant work opportunities while verifying contracts, obligations and the people involved."}, "hour": {"headline": "Verify the Opportunity", "whatMayBring": "Travel, trade, learning or fresh ideas may connect with long-term financial opportunities. Misleading information, unclear agreements or emotional spending could complicate otherwise promising plans.", "whereToPutEffort": "Read the fine print, document commitments and review investments with appropriate legal or financial guidance."}}}, "health": {"label": "Health · 健康", "pillars": {"day": {"headline": "Balance Momentum with Rest", "whatMayBring": "An active year may leave you feeling more optimistic, but travel, changing routines or responsibilities for loved ones could still affect your stamina.", "whereToPutEffort": "Protect regular sleep and meals, pace new activities and share caregiving duties so your own wellbeing is not overlooked."}, "hour": {"headline": "Keep an Active Mind Grounded", "whatMayBring": "New ideas and learning may feel stimulating, while family concerns or a tendency to withdraw could add emotional weight.", "whereToPutEffort": "Make time for creative breaks and supportive company. Be honest about when you need rest instead of carrying every responsibility alone."}}}, "relationships": {"label": "Relationships · 感情", "pillars": {"day": {"headline": "Space and Closeness Can Coexist", "whatMayBring": "A desire for independence or quiet time may sit alongside genuine support in your relationship. Misunderstood words and emotional distance could create tension if needs remain unspoken.", "whereToPutEffort": "Explain your need for space kindly, acknowledge your partner's efforts and consider a shared activity or project."}, "hour": {"headline": "Support Independence with Connection", "whatMayBring": "Children may pursue new studies, travel or greater independence, bringing both pride and a sense of distance. Worry or overly sharp communication could complicate the transition.", "whereToPutEffort": "Encourage exploration, stay connected without controlling and combine compassion with healthy expectations."}}}}}, "Snake": {"chinese": "巳", "areas": {"career": {"label": "Career · 事業", "pillars": {"year": {"headline": "Step Outside Your Usual Circle", "whatMayBring": "Travel, community activity and new connections may bring fresh perspective. Family health concerns could also require your attention alongside those opportunities.", "whereToPutEffort": "Network with purpose, explore new environments and check in on older relatives without waiting for an urgent situation."}, "month": {"headline": "Move Forward, Read the Details", "whatMayBring": "Business travel, a new project or formal recognition may strengthen your professional position. Yet rushing into unclear obligations could create avoidable difficulties.", "whereToPutEffort": "Explore relevant opportunities, seek the credentials or title you need and review contracts carefully before signing."}}}, "wealth": {"label": "Wealth · 財富", "pillars": {"month": {"headline": "Broaden Your Reach with Purpose", "whatMayBring": "Work-related travel, new contacts or professional credibility may contribute to income opportunities. Moving quickly without checking the details could reduce their value.", "whereToPutEffort": "Choose conferences, client visits or learning opportunities with a clear purpose. Record useful ideas and avoid rushing agreements."}, "hour": {"headline": "Formalise What You Build", "whatMayBring": "Property, intellectual creations or other long-term assets may deserve attention. Impulsive commitments and concerns about asset security could complicate that potential.", "whereToPutEffort": "Examine tangible and intellectual assets carefully, improve security where needed and seek qualified advice before shifting significant funds."}}}, "health": {"label": "Health · 健康", "pillars": {"day": {"headline": "Move with Care, Not Impatience", "whatMayBring": "A restless pace may increase physical strain or make small safety risks easier to miss. Family concerns could add emotional weight.", "whereToPutEffort": "Slow down during travel and everyday activities, maintain nourishing routines and make time for health checks when appropriate."}, "hour": {"headline": "Channel Restlessness into Focus", "whatMayBring": "A lively, adventurous mind may generate many ideas without enough time to follow through. Emotional concerns could also make it harder to switch off.", "whereToPutEffort": "Choose fewer priorities, protect your sleep and create a calmer rhythm that supports sustained effort."}}}, "relationships": {"label": "Relationships · 感情", "pillars": {"day": {"headline": "Include Your Partner in the Change", "whatMayBring": "A desire for movement or new experiences may bring excitement, but impatience and sharp reactions could unsettle a close relationship.", "whereToPutEffort": "Avoid making major relationship decisions in the heat of an argument. Talk through plans, cool down when needed and create experiences together."}, "hour": {"headline": "Encourage Growth, Ease the Pressure", "whatMayBring": "Children may become more independent or interested in study and travel. High expectations and family worries could make the relationship feel demanding.", "whereToPutEffort": "Support their education and independence while paying attention to safety. Keep expectations realistic and communication open."}}}}}, "Horse": {"chinese": "午", "areas": {"career": {"label": "Career · 事業", "pillars": {"year": {"headline": "The Right People Help You Advance", "whatMayBring": "Experienced or influential people may become valuable connections, making it easier to recover momentum and expand your reach. Shared experiences and networking could support your goals.", "whereToPutEffort": "Seek mentorship, make thoughtful introductions and explore collaboration rather than trying to accomplish everything alone."}, "month": {"headline": "Take the Supported Leap", "whatMayBring": "A new assignment, role or work environment may ask you to be bolder than usual. Uncertainty can feel uncomfortable, but a well-supported change may lead to growth.", "whereToPutEffort": "Test new ideas, lean on experienced colleagues and avoid leaving a good position simply because you feel restless."}}}, "wealth": {"label": "Wealth · 財富", "pillars": {"month": {"headline": "Opportunity Through Partnership", "whatMayBring": "Income opportunities may emerge through trusted professional relationships, fresh ideas or a new role. Chasing every opportunity at once could create unnecessary strain.", "whereToPutEffort": "Strengthen your network, evaluate practical innovations and protect the rest and health needed to sustain your work."}, "hour": {"headline": "Explore Without Overextending", "whatMayBring": "New investment ideas may attract your interest, while shifting priorities or money-related worries could make decisions feel unsettled.", "whereToPutEffort": "Learn about opportunities before committing, stay within your capacity for risk and avoid letting ambition turn financial planning into constant stress."}}}, "health": {"label": "Health · 健康", "pillars": {"day": {"headline": "Recovery Is Part of Progress", "whatMayBring": "There may be opportunities to rebuild supportive habits and regain balance. Even so, fatigue or periods of lower resilience could make overexertion unhelpful.", "whereToPutEffort": "Prioritise sleep, nutritious meals and realistic downtime. Introduce new health habits steadily and seek medical advice for persistent symptoms."}, "hour": {"headline": "Rest with Purpose", "whatMayBring": "A calmer mindset may be possible, though uncertainty about your next direction or the urge to keep achieving could interrupt that peace.", "whereToPutEffort": "Build genuinely restorative routines and give yourself space for learning and enjoyment without treating rest as wasted time."}}}, "relationships": {"label": "Relationships · 感情", "pillars": {"day": {"headline": "Enjoy the Connection You Have", "whatMayBring": "Shared experiences, comfort and a renewed sense of closeness may strengthen your relationship. Changes or uncertainties may still prompt questions about what comes next.", "whereToPutEffort": "Make time for simple pleasures, shared meals and thoughtful conversations. Appreciate the relationship without taking its stability for granted."}, "hour": {"headline": "Nurture the Everyday Bond", "whatMayBring": "Family life and matters involving children may feel more supportive and settled. Small moments of ease can be especially meaningful.", "whereToPutEffort": "Spend quality time together and strengthen the everyday routines that help children feel supported."}}}}}, "Goat": {"chinese": "未", "areas": {"career": {"label": "Career · 事業", "pillars": {"year": {"headline": "Choose Observation Over Conflict", "whatMayBring": "Pressure from authority figures or shifting expectations within your wider circle may feel discouraging. Emotional fatigue could make every disagreement seem larger than it is.", "whereToPutEffort": "Step back from power struggles and connect with thoughtful communities or creative interests that replenish your perspective."}, "month": {"headline": "Build Skill While the Pace Slows", "whatMayBring": "Competition or resistance at work may make progress feel harder than expected. Forcing immediate recognition could be frustrating, but thoughtful and creative work still has value.", "whereToPutEffort": "Invest in learning, improve your processes and seek opportunities to contribute through problem-solving or specialist expertise."}}}, "wealth": {"label": "Wealth · 財富", "pillars": {"month": {"headline": "Let Expertise Lead Your Income", "whatMayBring": "Work-related earnings may depend more on specialised skill and persistence than easy opportunities. Competition, unexpected costs or distractions could put financial plans under strain.", "whereToPutEffort": "Focus on your expertise, keep budgets realistic and maintain clear professional and financial boundaries."}, "hour": {"headline": "Create Before You Commit", "whatMayBring": "Creative or intellectual projects may hold long-term value, while emotional spending and large financial risks could interrupt your plans.", "whereToPutEffort": "Test ideas on a small scale, develop your own content or skills and review significant commitments carefully before putting money behind them."}}}, "health": {"label": "Health · 健康", "pillars": {"day": {"headline": "Care for Your Energy and Safety", "whatMayBring": "Physical strain, fatigue or emotional heaviness may make this a year to pay closer attention to your wellbeing. A sense of drifting could also affect daily motivation.", "whereToPutEffort": "Maintain sleep and movement routines, take sensible safety precautions and seek professional support if health or emotional concerns persist."}, "hour": {"headline": "Find Clarity in a Quieter Rhythm", "whatMayBring": "Mental fatigue, overthinking or uncertainty about the future may make it difficult to feel fully engaged. Pulling away from others could deepen that feeling.", "whereToPutEffort": "Simplify your priorities, make room for creative expression and reach out for support rather than handling everything alone."}}}, "relationships": {"label": "Relationships · 感情", "pillars": {"day": {"headline": "Slow Down, Speak Gently", "whatMayBring": "Sudden attraction or emotional intensity may complicate intimate relationships. When tiredness is left unexplained, a partner may mistake silence for distance.", "whereToPutEffort": "Avoid rushing commitments, check in honestly with each other and explain your needs before small frustrations grow."}, "hour": {"headline": "Offer Calm When Worries Rise", "whatMayBring": "Concerns about children or their wellbeing may weigh more heavily than usual. That concern can make everyday interactions feel tense.", "whereToPutEffort": "Pay attention to practical safety, stay emotionally available and respond to worries with steady support rather than alarm."}}}}}, "Monkey": {"chinese": "申", "areas": {"career": {"label": "Career · 事業", "pillars": {"year": {"headline": "Build Your Network, Protect Your Peace", "whatMayBring": "A helpful mentor or respected figure may bring support beyond your immediate workplace. At the same time, old disagreements or draining relationships could compete for your attention.", "whereToPutEffort": "Choose constructive professional connections and set boundaries with people who repeatedly pull you into negativity."}, "month": {"headline": "An Opportunity Worth Protecting", "whatMayBring": "A job offer, major project or better salary may become possible. But unclear arrangements, competition or the mishandling of your ideas could threaten the benefit.", "whereToPutEffort": "Pursue suitable opportunities while protecting your work, commissions and agreements through clear written terms."}}}, "wealth": {"label": "Wealth · 財富", "pillars": {"month": {"headline": "Secure the Value of Your Work", "whatMayBring": "Professional progress could improve earnings, but delayed payments, disputed responsibilities or financial setbacks may reduce what you actually receive.", "whereToPutEffort": "Clarify terms early, document agreements and protect commissions or other income arrangements appropriately."}, "hour": {"headline": "Protect Your Assets from Loose Arrangements", "whatMayBring": "Long-term financial opportunities may appear, but losses, delayed returns or reliance on others to manage your money could create vulnerabilities.", "whereToPutEffort": "Monitor delegated investments, keep lending boundaries clear and seek appropriate advice before committing to speculative or unfamiliar products."}}}, "health": {"label": "Health · 健康", "pillars": {"day": {"headline": "Give Your Body More Daylight and Movement", "whatMayBring": "Late-night stress, prolonged sitting or unspoken emotional strain may gradually affect your everyday wellbeing. Small habits could matter more than dramatic changes.", "whereToPutEffort": "Make room for daylight, regular movement and restorative breaks. Reduce contact with situations that repeatedly leave you drained."}, "hour": {"headline": "Don't Let Solitude Become Isolation", "whatMayBring": "Overthinking, self-doubt or worries about the future may make your inner world feel heavier. Pulling away from supportive people could prolong that cycle.", "whereToPutEffort": "Stay connected to people who help you feel grounded, move your body regularly and make space to talk things through."}}}, "relationships": {"label": "Relationships · 感情", "pillars": {"day": {"headline": "Stay Open Without Losing Yourself", "whatMayBring": "Romantic opportunities or deeper commitments may be possible, but loneliness and unspoken resentment could still create distance. A promising connection benefits from emotional openness.", "whereToPutEffort": "Make time for closeness, express what you feel and avoid withdrawing or keeping score when something goes wrong."}, "hour": {"headline": "Make Affection Visible", "whatMayBring": "Family life may bring happy moments with children, although changes in their plans or communication habits could make them seem harder to reach.", "whereToPutEffort": "Check in openly, express affection and stay attentive to their wellbeing without turning concern into fear."}}}}}, "Rooster": {"chinese": "酉", "areas": {"career": {"label": "Career · 事業", "pillars": {"year": {"headline": "Choose Your Words with Care", "whatMayBring": "Misunderstandings within your wider circle may create unnecessary tension. Responsibilities involving older relatives could also draw on your time and attention.", "whereToPutEffort": "Pause before responding to sensitive messages, clarify what you mean and check in on elders when support may be needed."}, "month": {"headline": "Turn Knowledge into Progress", "whatMayBring": "Study, research and professional qualifications may be especially worthwhile. Yet perfectionism, overcommitment or workplace rules could slow you down.", "whereToPutEffort": "Develop your skills, finish what matters and meet professional requirements without demanding flawless results from yourself."}}}, "wealth": {"label": "Wealth · 財富", "pillars": {"month": {"headline": "Your Expertise Has Value", "whatMayBring": "Specialist knowledge may support better income or stronger professional credibility. Unexpected project changes, unclear communication or unpaid extra work could offset that potential.", "whereToPutEffort": "Build useful qualifications, clarify terms in writing and keep an emergency buffer for disruptions or family-related expenses."}, "hour": {"headline": "Build a Buffer Before the Next Move", "whatMayBring": "Thoughtful financial analysis may be a strength, but overthinking or sudden setbacks could delay plans. Expenses linked to travel or investments may also require preparation.", "whereToPutEffort": "Keep contingency funds, review risks carefully and avoid rushed commitments. Invest time in skills that hold lasting value."}}}, "health": {"label": "Health · 健康", "pillars": {"day": {"headline": "Rest Before Stress Accumulates", "whatMayBring": "Overthinking, physical tiredness and changing responsibilities may make it harder to maintain your energy. Quiet emotional strain can also affect how you feel day to day.", "whereToPutEffort": "Protect sleep and movement routines, manage stress early and arrange appropriate health checks when needed."}, "hour": {"headline": "Let Good Enough Be Enough", "whatMayBring": "High mental standards and future responsibilities may keep your thoughts running. Inner conflict or prolonged reflection could become exhausting rather than useful.", "whereToPutEffort": "Balance self-study with rest, limit competing priorities and allow yourself to finish tasks without endless revision."}}}, "relationships": {"label": "Relationships · 感情", "pillars": {"day": {"headline": "Close the Gap with Conversation", "whatMayBring": "Emotional distance may develop even when two people are physically close. A tendency to retreat into thought or be overly critical could complicate connection.", "whereToPutEffort": "Say what is bothering you kindly, allow each other space and try learning or doing something meaningful together."}, "hour": {"headline": "Listen Beyond the Lesson", "whatMayBring": "Children may show an interest in learning or education, though communication gaps could emerge when every conversation becomes advice or correction.", "whereToPutEffort": "Listen with curiosity, stay flexible and offer guidance without projecting your own worries onto them."}}}}}, "Dog": {"chinese": "戌", "areas": {"career": {"label": "Career · 事業", "pillars": {"year": {"headline": "Good Connections Need Boundaries", "whatMayBring": "Helpful women or trusted networks may bring opportunities, but family and community requests could consume more of your energy than expected.", "whereToPutEffort": "Seek useful connections while pausing before agreeing to favours. A polite boundary may protect both your time and the relationship."}, "month": {"headline": "Your Workload Needs Breathing Room", "whatMayBring": "Extra responsibilities and unexpected organisational disruptions may leave you feeling tied down. More effort will not necessarily solve a problem outside your control.", "whereToPutEffort": "Review your calendar, delegate what you can and prepare a backup plan for important work."}}}, "wealth": {"label": "Wealth · 財富", "pillars": {"month": {"headline": "Protect the Resources Behind Your Work", "whatMayBring": "Steady opportunities may be available, but overcommitment, misplaced trust or operational setbacks could create financial leaks.", "whereToPutEffort": "Review expenses and agreements, protect important business data and be cautious about giving others access to money or assets."}, "hour": {"headline": "Keep Growth Steady and Accountable", "whatMayBring": "Side income or longer-term assets may deserve attention, particularly through careful, consistent effort. Trusting the wrong person or ignoring setbacks could erode that progress.", "whereToPutEffort": "Review your holdings and side projects, check who manages your assets and avoid handing financial control to others without safeguards."}}}, "health": {"label": "Health · 健康", "pillars": {"day": {"headline": "Build a Routine You Can Actually Sustain", "whatMayBring": "Unplanned demands, emotional strain or poor sleep may chip away at your energy. Support could make health concerns easier to manage when you address them promptly.", "whereToPutEffort": "Keep regular meals and sleep, take mindful breaks and seek appropriate professional guidance rather than pushing through persistent symptoms."}, "hour": {"headline": "You Don't Have to Carry Everything", "whatMayBring": "A crowded mind and other people's needs may leave little space for your own priorities. Worry can grow when rest is repeatedly postponed.", "whereToPutEffort": "Create quieter evening routines, journal or step away from screens, and share emotional responsibilities more fairly."}}}, "relationships": {"label": "Relationships · 感情", "pillars": {"day": {"headline": "Set Fair Boundaries Around Love and Money", "whatMayBring": "Shared finances and obligations may become sensitive subjects in an intimate relationship. Support is possible, but unspoken resentment could build when responsibilities feel uneven.", "whereToPutEffort": "Discuss money and expectations openly, protect both parties with clear agreements and express your needs without guilt."}, "hour": {"headline": "Guide Without Holding Too Tightly", "whatMayBring": "Children may need more attention or show resistance to routines and expectations. Trying to manage every detail could increase tension.", "whereToPutEffort": "Listen first, help them develop responsibility and allow appropriate independence while maintaining clear, supportive boundaries."}}}}}, "Pig": {"chinese": "亥", "areas": {"career": {"label": "Career · 事業", "pillars": {"year": {"headline": "Let Your Reputation Speak", "whatMayBring": "Mentors and respected people may support your standing within a wider network. Rumours or behind-the-scenes criticism could distract from what you are building.", "whereToPutEffort": "Seek guidance from trusted figures, stay out of gossip and let consistent work strengthen your reputation."}, "month": {"headline": "Recognition Needs Strong Foundations", "whatMayBring": "Promotions, visibility or greater responsibility may be possible, alongside increased scrutiny of contracts, taxes or official procedures. Administrative mistakes could take attention away from your achievements.", "whereToPutEffort": "Explore recognition when it comes, and ensure your records, tax obligations and agreements receive proper professional review."}}}, "wealth": {"label": "Wealth · 財富", "pillars": {"month": {"headline": "Handle the Paperwork Early", "whatMayBring": "Taxes, audits or administrative costs may affect work-related finances. Stress or emotional spending could make smaller pressures harder to manage.", "whereToPutEffort": "Keep financial records current, seek accounting support where appropriate and address tax and administrative responsibilities before they accumulate."}, "hour": {"headline": "Think Long Term, Check the Details", "whatMayBring": "Long-term wealth planning may hold opportunities, but property maintenance, legal details or emotional decisions could interrupt progress.", "whereToPutEffort": "Review property and investment records, budget for upkeep and seek qualified guidance before committing. Keep sensitive financial details private."}}}, "health": {"label": "Health · 健康", "pillars": {"day": {"headline": "Respond to Stress with Care", "whatMayBring": "Family or home concerns may affect your mood and daily wellbeing. It may be tempting to brush off small health needs or spend money to lift your spirits.", "whereToPutEffort": "Maintain simple wellness habits, attend to home issues early and choose restorative activities over stress-driven purchases."}, "hour": {"headline": "Clear the Small Things from Your Mind", "whatMayBring": "Minor administrative worries and family concerns may accumulate, even when you have opportunities for mental clarity and calm.", "whereToPutEffort": "Deal with manageable issues early, share your feelings with someone trusted and make time for uplifting, low-pressure activities."}}}, "relationships": {"label": "Relationships · 感情", "pillars": {"day": {"headline": "Protect the Bond from Outside Noise", "whatMayBring": "Support and affection may strengthen a close relationship, but rumours, misunderstandings or external stress could spill into private life.", "whereToPutEffort": "Speak openly, avoid assuming the worst and approach disagreements with patience and fairness rather than pride."}, "hour": {"headline": "Build Trust Through Everyday Attention", "whatMayBring": "Children may benefit from a supportive home and your guidance, even if worries about their wellbeing or moments of distance arise.", "whereToPutEffort": "Keep communication open, encourage their talents and make it safe for them to share concerns honestly."}}}}}}};
+const STARS = {"Bright Hall": "明堂", "Dragon Pool": "龍池", "Dragon Virtue": "龍德", "Earth Relief": "地解", "Eight Seats": "八座", "Elegant Seal": "華蓋", "Emperor Star": "紫微", "Emperor": "紫微", "Five Prosperity": "五富", "Fortune Virtue": "福德", "General Star": "將星", "Golden Carriage": "金輿", "Golden Lock": "金匱", "Grand Duke Combo": "歲合", "Heavenly Chef": "天廚", "Heavenly Horse": "歲馬", "Heavenly Nobleman": "天乙", "Heavenly Officer": "天官", "Heavenly Virtue": "天德", "Intelligent": "文昌", "Jade Hall": "玉堂", "Month Emptiness": "月空", "Monthly Virtue": "月德", "Moon": "太陰", "National Treasure": "國印", "Peach Blossom": "桃花", "Phoenix Pavilion": "鳳閣", "Pommelled Saddle": "攀鞍", "Prosperity Star": "福星", "Red Matchmaker": "紅鸞", "Relief God": "解神", "Rest God": "息神", "Sky Bright": "天罡", "Sky Fortune": "天福", "Sky Gracious": "天鉞", "Sky Happiness": "天喜", "Sky Horse": "驛馬", "Sky Noble": "天魁", "Sky Relief": "天解", "Study Hall": "學堂", "Sun": "太陽", "Tang Fu": "唐符", "Three Stages": "三台", "Thriving": "祿勳", "Back Poking": "指背", "Bad Qi": "晦氣", "Blood Knife": "血刃", "Broken Star": "破碎", "Brutal Defeat": "暴敗", "Calamity Sha": "災煞", "Cascading Cloud": "流霞", "Crossing Sha": "絞煞", "Curled Tongue": "卷舌", "Dark Sky": "天厄", "Death Charm": "死符", "Death God": "亡神", "Disaster Sha": "歲煞", "Drapes": "披麻", "Earth Funeral": "地喪", "Earth Sha": "地煞", "Five Ghost": "五鬼", "Flying Blade": "飛刃", "Flying Chaste": "飛廉", "Flying Charm": "飛符", "Funeral Door": "喪門", "Funeral Guest": "弔客", "Goat Blade": "羊刃", "Grand Duke": "太歲", "Great Assembly": "卒暴", "Great Consumer": "大耗", "Great Sha": "大煞", "Heavenly Officer Charm": "天官符", "Hidden Corpse": "伏屍", "Hook": "勾絞", "Instability": "浮沉", "Leopard Tail": "豹尾", "Lesser Consumer": "小耗", "Litigation": "官符", "Lonesome": "寡宿", "Mo Yue": "陌越", "Moon Sha": "月煞", "Obstacles": "闌干", "Pealing Head": "披頭", "Piercing Rope": "貫索", "Prison": "囚獄", "Red Chamber": "紅艷", "Robbery Sha": "劫煞", "Salty Pool": "咸池", "Separating Edge": "隔角", "Six Harm": "六害", "Sickness": "病符", "Sky Cry": "天哭", "Sky Dog": "天狗", "Sky Emptiness": "天空", "Sky Sadness": "大虛", "Sky Sha": "天煞", "Sky Warrior": "天雄", "Solid Killing": "的煞", "Solitary": "孤辰", "Sword Edge": "劍鋒", "White Tiger": "白虎", "Year Breaker": "歲破", "Year Charm": "年符", "Year Punishment": "歲刑", "Yellow Flag": "黃幡"};          // English -> Chinese star names
+const STARS_2027 = {"rat": {"pos": ["Monthly Virtue", "Peach Blossom"], "neg": ["Death Charm", "Lesser Consumer", "Six Harm"]}, "ox": {"pos": ["Month Emptiness", "Tang Fu"], "neg": ["Broken Star", "Flying Blade", "Great Consumer", "Leopard Tail", "Moon Sha", "Obstacles", "Sky Sadness", "Solid Killing", "Year Breaker", "Year Punishment"]}, "tiger": {"pos": ["Dragon Virtue", "Emperor Star", "Five Prosperity", "Heavenly Officer", "National Treasure", "Sky Happiness"], "neg": ["Brutal Defeat", "Dark Sky", "Death God", "Heavenly Officer Charm"]}, "rabbit": {"pos": ["Eight Seats", "General Star", "Golden Lock", "Phoenix Pavilion", "Relief God", "Sky Relief"], "neg": ["Blood Knife", "Flying Chaste", "Great Sha", "Instability", "Salty Pool", "Sky Warrior", "White Tiger"]}, "dragon": {"pos": ["Fortune Virtue", "Heavenly Horse", "Heavenly Virtue", "Pommelled Saddle", "Prosperity Star"], "neg": ["Crossing Sha", "Curled Tongue", "Drapes", "Lonesome"]}, "snake": {"pos": ["Jade Hall", "Sky Horse"], "neg": ["Funeral Guest", "Goat Blade", "Sky Dog"]}, "horse": {"pos": ["Grand Duke Combo", "Heavenly Chef", "Rest God", "Thriving"], "neg": ["Mo Yue", "Sickness"]}, "goat": {"pos": ["Elegant Seal"], "neg": ["Grand Duke", "Hidden Corpse", "Red Chamber", "Sword Edge", "Yellow Flag"]}, "monkey": {"pos": ["Golden Carriage", "Red Matchmaker", "Sun"], "neg": ["Bad Qi", "Cascading Cloud", "Robbery Sha", "Sky Emptiness", "Solitary"]}, "rooster": {"pos": ["Intelligent", "Sky Bright", "Sky Gracious", "Study Hall"], "neg": ["Calamity Sha", "Earth Funeral", "Funeral Door", "Pealing Head", "Prison", "Separating Edge"]}, "dog": {"pos": ["Earth Relief", "Moon"], "neg": ["Disaster Sha", "Great Assembly", "Hook", "Piercing Rope", "Sky Sha"]}, "pig": {"pos": ["Bright Hall", "Dragon Pool", "Heavenly Nobleman", "Sky Fortune", "Sky Noble", "Three Stages"], "neg": ["Back Poking", "Earth Sha", "Five Ghost", "Flying Charm", "Litigation", "Sky Cry", "Year Charm"]}}; // each sign's positive / negative stars in 2027
+const TAROT = [{"id": "fool", "num": "0", "name": "The Fool", "headline": "A Fresh Start. Trust the Leap.", "reflection": "New beginnings can feel exciting and unsettling at the same time. The Fool invites you to notice where uncertainty is holding you back, and where curiosity might help you move. You don't need the entire path mapped out before you explore a possibility. Starting small can be its own form of courage.", "consider": "Choose one unfamiliar thing you've been postponing. Take a small, low-risk first step, without demanding certainty about the outcome."}, {"id": "magician", "num": "I", "name": "The Magician", "headline": "Focus the Tools You Already Have.", "reflection": "The Magician draws attention to the skills, experience and resources already within your reach. You may have more to work with than you have recognised, even if there are still gaps to fill. Rather than chasing every possibility, consider what becomes possible when you direct your attention towards one meaningful intention.", "consider": "Name one priority. List the tools and support you have, identify what's missing, and choose one concrete next action."}, {"id": "priestess", "num": "II", "name": "The High Priestess", "headline": "Make Space to Listen Within.", "reflection": "Not every answer comes from doing more or seeking another opinion. The High Priestess invites a quieter kind of attention: noticing what matters to you before outside voices become too loud. Intuition can offer useful perspective, but it needn't replace facts or thoughtful judgement. Sometimes clarity begins with a little space.", "consider": "Set aside a few minutes without screens or distractions. Notice your feelings and assumptions before deciding what to do next."}, {"id": "empress", "num": "III", "name": "The Empress", "headline": "Nurture What Matters Most.", "reflection": "The Empress reflects growth, creativity and care. But tending everything at once can leave little energy for what genuinely matters. This card invites you to consider which projects, relationships or parts of yourself need nourishment, and which demands may be taking more than they give. Growth is easier to sustain when you also care for yourself.", "consider": "Select two or three things worth nurturing. Give them attention and make room for rest or creative renewal."}, {"id": "emperor", "num": "IV", "name": "The Emperor", "headline": "Build Your Foundation. Lead With Integrity.", "reflection": "The Emperor brings attention to structure, responsibility and leadership. Boundaries and clear plans can create steadiness, whether you're guiding others or organising your own life. Yet structure is meant to support you, not become another form of control. Consider where a firmer foundation would help—and where flexibility is equally important.", "consider": "Strengthen one useful routine, agreement or boundary. Check that it serves your values rather than merely other people's expectations."}, {"id": "hierophant", "num": "V", "name": "The Hierophant", "headline": "Honour Wisdom. Choose What Fits.", "reflection": "The Hierophant represents traditions, teachers and the beliefs we inherit. There can be real value in established wisdom, but not every rule needs to shape your future. This card invites you to respect what you've learned while examining what still feels true for you. Growth sometimes means learning more; sometimes it means choosing differently.", "consider": "Examine one belief or rule influencing a current choice. Keep what serves you, and seek guidance where it could genuinely help."}, {"id": "lovers", "num": "VI", "name": "The Lovers", "headline": "Let Your Choices Reflect Your Values.", "reflection": "The Lovers is about connection, but also alignment. Relationships and commitments become more meaningful when they leave space for honesty about your needs and values. You may be considering where compromise is healthy and where it asks you to abandon yourself. This card invites a more conscious choice, not a perfect or effortless one.", "consider": "In one relationship or commitment, name what truly matters to you. Have a thoughtful conversation or make one choice that reflects it."}, {"id": "chariot", "num": "VII", "name": "The Chariot", "headline": "Move Forward With Direction, Not Force.", "reflection": "The Chariot reflects determination and movement, especially when different priorities compete for your attention. Momentum doesn't always come from pushing harder. Sometimes it comes from choosing a direction and bringing your actions into alignment with it. Consider what deserves your energy, and what is pulling you unnecessarily off course.", "consider": "Choose one clear destination and one near-term milestone. Reduce a competing commitment that keeps draining your focus."}, {"id": "strength", "num": "VIII", "name": "Strength", "headline": "Quiet Strength. Lead With Compassion.", "reflection": "Strength is not only about endurance or being able to push through. It can also be the patience to meet difficult feelings without letting them dictate your response. This card invites you to consider where gentleness might be more effective than force—with another person, or with yourself. Compassion and courage can exist together.", "consider": "When a challenge arises, pause before reacting. Respond with a firm boundary or a gentler approach, whichever the situation truly needs."}, {"id": "hermit", "num": "IX", "name": "The Hermit", "headline": "Step Back to See More Clearly.", "reflection": "The Hermit offers the perspective that comes from stepping away from noise. Solitude need not mean isolation; it can be a deliberate space to hear your own thoughts. When advice, expectations and activity become overwhelming, a pause may help you distinguish what you genuinely want from what everyone else seems to be doing.", "consider": "Make time for a quiet walk, journaling or reflection. Limit outside opinions long enough to identify your own priorities."}, {"id": "wheel", "num": "X", "name": "Wheel of Fortune", "headline": "Change Is Part of the Journey.", "reflection": "The Wheel of Fortune reflects life's changing cycles. Not everything is within your control, and trying to hold every circumstance still can be exhausting. Yet uncertainty doesn't remove your ability to choose. This card invites you to recognise what is shifting, release what you cannot direct, and respond thoughtfully to what remains within your influence.", "consider": "Separate one current concern into what you can influence and what you cannot. Take action on the first; loosen your grip on the second."}, {"id": "justice", "num": "XI", "name": "Justice", "headline": "Choose With Clarity and Integrity.", "reflection": "Justice asks us to look beyond impulse and consider fairness, facts and consequences. A situation may feel complicated when emotion, duty and personal needs pull in different directions. This card invites a more balanced assessment, including honesty about your part in what is happening. A sound decision is one you can stand behind thoughtfully.", "consider": "Before a significant choice, review the facts, responsibilities and likely consequences. Make your agreements and boundaries clear."}, {"id": "hanged", "num": "XII", "name": "The Hanged Man", "headline": "Pause Before You Push.", "reflection": "The Hanged Man represents a change of perspective. When progress feels slow, the temptation can be to force movement just to escape discomfort. This card suggests that a pause may offer something useful: a fresh angle, information you've overlooked or a chance to question your approach. Not every delay is failure.", "consider": "Revisit one situation that feels stuck. Ask what changes when you view it from another perspective before acting."}, {"id": "death", "num": "XIII", "name": "Death", "headline": "An Ending Can Make Room.", "reflection": "In Tarot, Death is a symbol of transformation, not a prediction of physical death. We outgrow habits, roles, beliefs and versions of ourselves over time. This card invites you to notice what may no longer fit, even if letting go brings mixed emotions. Change can involve grief as well as freedom, and both deserve space.", "consider": "Identify one habit, commitment or expectation you've outgrown. Begin releasing it gently, without forcing yourself to feel ready all at once."}, {"id": "temperance", "num": "XIV", "name": "Temperance", "headline": "Find Balance Through Small Adjustments.", "reflection": "Temperance is about bringing different parts of life into a workable balance. When things feel unsettled, the answer may not be a dramatic overhaul. It might be a more thoughtful blend of effort and rest, giving and receiving, ambition and wellbeing. This card invites patience with the process of finding what works for you.", "consider": "Identify one imbalance and make a small, sustainable adjustment. Observe what changes before adding another."}, {"id": "devil", "num": "XV", "name": "The Devil", "headline": "Notice What Keeps You Stuck.", "reflection": "The Devil can represent attachments, habits or fears that limit our choices. It isn't a judgement of character. Familiar patterns may provide temporary comfort even when they no longer serve us. This card invites a compassionate look at what you repeat, what triggers it and where you may have more freedom than you realise.", "consider": "Notice one repeating habit and its trigger. Choose a healthier response and seek support if changing it alone feels difficult."}, {"id": "tower", "num": "XVI", "name": "The Tower", "headline": "Rethink What No Longer Holds.", "reflection": "The Tower represents the unsettling clarity that can come when an old assumption or structure no longer feels sound. It doesn't mean disruption is destined to happen. Instead, it invites you to examine what you've been maintaining out of habit or fear. A stronger foundation can begin with seeing a weakness clearly and responding deliberately.", "consider": "Review one area that feels unstable. Strengthen a practical support—such as a plan, a boundary or a trusted connection."}, {"id": "star", "num": "XVII", "name": "The Star", "headline": "Make Room for Hope and Renewal.", "reflection": "The Star offers an image of hope after difficulty. It invites you to consider what restores your sense of possibility when life has felt demanding. Renewal doesn't require denying what's hard or pretending everything will work out perfectly. It can begin with allowing yourself to rest, reconnect with what matters and imagine a direction worth moving towards.", "consider": "Choose one restorative practice and make space for it. Set an intention grounded in what you genuinely value, not fear."}, {"id": "moon", "num": "XVIII", "name": "The Moon", "headline": "Meet Uncertainty With Care.", "reflection": "The Moon reflects moments when emotions are strong and the whole picture is not yet clear. Intuition may help you notice something important, but uncertainty can also invite assumptions. This card encourages both inner awareness and careful discernment. You do not need to rush to a conclusion simply because ambiguity feels uncomfortable.", "consider": "Before making a major decision, separate what you know from what you assume. Ask questions and gather information where needed."}, {"id": "sun", "num": "XIX", "name": "The Sun", "headline": "Make Space for Joy and Visibility.", "reflection": "The Sun represents warmth, optimism and the freedom to be seen. It invites you to recognise the good in your life without dismissing the work that brought you here. If your days have become all responsibility, joy may deserve deliberate attention. You can celebrate progress while still protecting your energy and staying grounded.", "consider": "Acknowledge one recent win. Make time for something playful or nourishing, and let yourself take appropriate credit for your work."}, {"id": "judgement", "num": "XX", "name": "Judgement", "headline": "Reflect, Then Choose Who You Become.", "reflection": "Judgement invites an honest review of where you've been and what you've learned. Looking back is not the same as remaining trapped in regret. You can recognise earlier choices with compassion and still decide to act differently now. This card asks what kind of person you want to become through the choices available today.", "consider": "Write down one lesson you're carrying forward and one regret you're ready to loosen. Take a concrete step aligned with that learning."}, {"id": "world", "num": "XXI", "name": "The World", "headline": "Honour How Far You've Come.", "reflection": "The World symbolises completion, integration and a wider perspective. It invites you to recognise the distance you've travelled, including progress that may have happened quietly. An unfinished task doesn't erase what you've achieved. As one chapter reaches a natural stopping point, you can decide what to bring into the next and what to leave behind.", "consider": "Celebrate one completed chapter, close a loose end if needed, and consider a new possibility beyond your usual routine."}];          // 22 Major Arcana: Esther's final display copy (Dec 2026), verbatim
+
+const ANIMALS = [
+  ["rat","Rat","子"],["ox","Ox","丑"],["tiger","Tiger","寅"],["rabbit","Rabbit","卯"],
+  ["dragon","Dragon","辰"],["snake","Snake","巳"],["horse","Horse","午"],["goat","Goat","未"],
+  ["monkey","Monkey","申"],["rooster","Rooster","酉"],["dog","Dog","戌"],["pig","Pig","亥"]
+];
+const A = Object.fromEntries(ANIMALS.map(([k,en,zh])=>[k,{en,zh}]));
+/* shown left to right like a BaZi chart: Hour · Day · Month · Year */
+const PILLARS = [
+  {key:"hour", en:"Hour", zh:"時"},
+  {key:"day",  en:"Day",  zh:"日"},
+  {key:"month",en:"Month",zh:"月"},
+  {key:"year", en:"Year", zh:"年"}
+];
+
+/* ---------- output contract: which pillar feeds which area ----------
+   Career        = Year (wider reach) + Month (daily work)
+   Wealth        = Month (income through work) + Hour (investments, long-term)
+   Health        = Day (body) + Hour (mind)
+   Relationships = Day (partner) + Hour (children)
+   An entry shows only for the sign that sits in that pillar.
+-------------------------------------------------------------------- */
+const AREAS = [
+  {id:"career",en:"Career",zh:"事業"},
+  {id:"wealth",en:"Wealth",zh:"財富"},
+  {id:"health",en:"Health",zh:"健康"},
+  {id:"relationships",en:"Relationships",zh:"感情"}
+];
+function buildMap(sel){
+  return AREAS.map(ar=>({...ar,
+    entries: COPY.pillarMapping[ar.id].map(pk=>{
+      const k=sel[pk], e=COPY.signs[A[k].en].areas[ar.id].pillars[pk];
+      return {pillar:pk, sign:k, headline:e.headline, bring:e.whatMayBring, effort:e.whereToPutEffort};
+    })
+  }));
+}
+
+/* ---------- formatting ---------- */
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function fmt(t){
+  let h = esc(t).replace(/&lt;b&gt;(.+?)&lt;\/b&gt;/g,"<b>$1</b>");
+  return h.replace(/\[\[(.+?)\]\]/g,(m,name)=>{
+    const mm = name.match(/^(.*?)(\s*\(.*\))?$/); const base = mm[1].trim(); const tail = mm[2]||"";
+    const zh = STARS[base]; return `<span class="star">${base}${zh?` <span class="zh" lang="zh-Hant">${zh}</span>`:""}</span>${tail}`;
+  });
+}
+const plain = t => t.replace(/\[\[(.+?)\]\]/g,"$1").replace(/<\/?b>/g,"");
+
+/* ---------- storage (prototype: this device only) ---------- */
+const store = {
+  get(k){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):null }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} }
+};
+const keyFor = email => `courtyard:${SETTINGS.EVENT_ID}:${email.trim().toLowerCase()}`;
+function track(ev,extra){ const log=store.get("courtyard:events")||[]; log.push({ev,...(extra||{}),at:new Date().toISOString()}); store.set("courtyard:events",log); }
+function saveRec(patch){ const r=store.get(keyFor(state.email))||{}; Object.assign(r,patch); store.set(keyFor(state.email),r); return r; }
+
+/* ---------- screens ---------- */
+const screens = ["s-enter","s-discover","s-map","s-next"];
+function show(id){ screens.forEach(s=>document.getElementById(s).hidden = s!==id); if(id==="s-discover" && typeof syncPillarArt==="function") syncPillarArt(); updateJourney(id); window.scrollTo({top:0}); }
+/* step bar: a step opens once the visitor has reached it in this visit; screens keep what was filled in */
+let reached = 0;
+function updateJourney(cur){
+  const ci = screens.indexOf(cur); reached = Math.max(reached, ci);
+  document.querySelectorAll(".journey").forEach(ol=>[...ol.children].forEach((li,i)=>{
+    const label = li.dataset.label || (li.dataset.label = li.textContent.trim());
+    const open = i!==ci && i<=reached && !(i===2 && !(typeof state!=="undefined" && state.sel));
+    li.classList.toggle("j-open", open);
+    li.innerHTML = open ? `<button type="button" class="j-step" data-go="${screens[i]}">${label}</button>` : label;
+  }));
+}
+document.addEventListener("click", e=>{ const b=e.target.closest(".j-step"); if(b){ track("step_"+b.dataset.go); show(b.dataset.go); } });
+const $ = id => document.getElementById(id);
+
+/* ---------- init ---------- */
+$("plotterLink").href = SETTINGS.PLOTTER_LINK; $("plotterBtn").href = SETTINGS.PLOTTER_LINK;
+$("privacyLink").href = SETTINGS.PRIVACY_LINK;
+$("closeDate").textContent = SETTINGS.ACCESS_CLOSES;
+["p5","p6","p4","c1"].forEach(p=>$(p+"Link").href = SETTINGS[p.toUpperCase()+"_LINK"]);
+if(SETTINGS.TESTIMONIAL.quote){ $("tQuote").textContent = SETTINGS.TESTIMONIAL.quote; $("tName").textContent = SETTINGS.TESTIMONIAL.name; $("testimonial").hidden = false; }
+$("contactLink").href = SETTINGS.CONTACT_LINK;
+$("communityLink").href = SETTINGS.COMMUNITY_LINK;
+if(SETTINGS.ASSETS.P4_SAMPLE){ $("p4Thumb").innerHTML = `<img src="${SETTINGS.ASSETS.P4_SAMPLE}" alt="">`; }
+if(SETTINGS.SHOW_SLOTS){
+  $("slotsP5").textContent=`${SETTINGS.SLOTS_LEFT.P5} of 25 sessions left`; $("slotsP5").hidden=false;
+}
+
+$("pillarInputs").innerHTML = PILLARS.map(p=>`
+  <div class="pillar" data-pillar="${p.key}">
+    <div class="p-art" aria-hidden="true"><span class="pz zh" lang="zh-Hant">${p.zh}</span><img class="p-img" alt="" hidden></div>
+    <label for="sel-${p.key}"><span class="pz-sm zh" lang="zh-Hant" aria-hidden="true">${p.zh}</span>${p.en}</label>
+    <select id="sel-${p.key}"><option value="">Choose</option>${ANIMALS.map(([k,en,zh])=>`<option value="${k}">${en} ${zh}</option>`).join("")}</select>
+  </div>`).join("");
+
+/* show Esther's animal artwork in a pillar card once a sign is chosen; empty = the Chinese-character placeholder */
+function syncPillarArt(){
+  PILLARS.forEach(p=>{
+    const v=$("sel-"+p.key).value, card=document.querySelector(`.pillar[data-pillar="${p.key}"]`), img=card.querySelector(".p-img");
+    const src = v && SETTINGS.ASSETS.ANIMALS[v];
+    card.classList.toggle("has-sign", !!src);
+    if(src){ if(img.getAttribute("src")!==src) img.src=src; img.hidden=false; } else { img.hidden=true; img.removeAttribute("src"); }
+  });
+}
+PILLARS.forEach(p=>$("sel-"+p.key).addEventListener("change", syncPillarArt));
+
+let state = { email:"", sel:null };
+
+$("goDiscover").onclick = ()=>{ track("enter"); show("s-discover"); };
+
+/* returning visitor: same email brings their signs back */
+$("email").addEventListener("change", ()=>{
+  const rec = store.get(keyFor($("email").value));
+  const picked = PILLARS.some(p=>$("sel-"+p.key).value);   // new picks win: only fill in if nothing chosen yet
+  if(rec && rec.sel && !picked){
+    PILLARS.forEach(p=>$("sel-"+p.key).value = rec.sel[p.key]);
+    syncPillarArt();
+    if(rec.consent) $("consent").checked = true;
+    $("welcomeBack").hidden = false;
+  } else $("welcomeBack").hidden = true;
+});
+
+$("generate").onclick = ()=>{
+  const sel = {}; PILLARS.forEach(p=>sel[p.key]=$("sel-"+p.key).value);
+  const email = $("email").value.trim(), err = $("formError");
+  const missing = PILLARS.filter(p=>!sel[p.key]).map(p=>p.en);
+  if(missing.length){ err.textContent = "Please select an animal sign for all four pillars."; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent = "Please enter a valid email address."; return; }
+  if(!$("consent").checked){ err.textContent = "Please review and accept the privacy acknowledgement to continue."; return; }
+  err.textContent = "";
+  state = { email, sel };
+  const rec = saveRec({ sel, consent:{ agreed:true, at:new Date().toISOString() }, optin:$("optin").checked });
+  if(!rec.tarot) saveRec({ tarot:{status:"available"} });
+  track("map_generated");
+  sendToKit(SETTINGS.KIT_FORM_ALL, email);
+  if($("optin").checked) sendToKit(SETTINGS.KIT_FORM_UPDATES, email);
+  renderMap(); renderTarot(store.get(keyFor(email))); show("s-map");
+};
+
+/* sign-ups go straight to Kit (same method as the EMBER & EARTH confirmation page); email only, no signs */
+function sendToKit(formId, email){
+  if(!formId) return;
+  try{
+    const fd = new FormData(); fd.append("email_address", email);
+    fetch(`https://app.kit.com/forms/${formId}/subscriptions`, { method:"POST", body:fd, mode:"no-cors" }).catch(()=>{});
+  }catch(e){}
+}
+
+/* ---------- screen 3: signs + star flip ---------- */
+function front(k){
+  const src = SETTINGS.ASSETS.ANIMALS[k];
+  return src ? `<img src="${src}" alt="">` : `<span class="zh" lang="zh-Hant">${A[k].zh}</span>`;
+}
+function renderMap(){
+  const {sel} = state;
+  $("chosen").innerHTML = PILLARS.map(p=>{
+    const k=sel[p.key], s=STARS_2027[k];
+    return `<button class="flip" type="button" aria-expanded="false" data-pillar="${p.key}" aria-label="${p.en}: ${A[k].en}. Show 2027 stars">
+      <span class="flip-inner"><span class="flip-front"><span class="ff-art">${front(k)}</span>
+      <span class="nm">${A[k].en} <span class="zh" lang="zh-Hant">${A[k].zh}</span></span><span class="lb">${p.en} <span class="zh" lang="zh-Hant">${p.zh}</span></span></span>
+      <span class="flip-back"><i>Explore<br>the stars</i></span></span></button>`;
+  }).join("");
+  $("starPanel").innerHTML = "";
+  document.querySelectorAll(".flip").forEach(btn=>btn.onclick=()=>{
+    const open = btn.getAttribute("aria-expanded")==="true";
+    document.querySelectorAll(".flip").forEach(b=>b.setAttribute("aria-expanded","false"));
+    if(open){ $("starPanel").innerHTML=""; return; }
+    btn.setAttribute("aria-expanded","true");
+    const p = PILLARS.find(x=>x.key===btn.dataset.pillar), k = sel[p.key], s = STARS_2027[k];
+    const li = n => `<li>${n}<span class="zh" lang="zh-Hant">${STARS[n]||""}</span></li>`;
+    $("starPanel").innerHTML = `<div class="starpanel"><div class="sp-top">${SETTINGS.ASSETS.ANIMALS[k]?`<img class="sp-img" src="${SETTINGS.ASSETS.ANIMALS[k]}" alt="">`:`<span class="zh sp-zh" lang="zh-Hant">${A[k].zh}</span>`}<p class="sp-label">2027 Auxiliary Stars</p><h3>${A[k].en}</h3></div>
+      <div class="starcols"><div class="pos"><h4>Supportive Stars <span class="cnt">${s.pos.length}</span></h4><ul>${s.pos.map(li).join("")}</ul></div>
+      <div class="neg"><h4>Challenging Stars <span class="cnt">${s.neg.length}</span></h4><ul>${s.neg.map(li).join("")}</ul></div></div><p class="sp-note">Each star adds a piece to the picture, not the whole story.<br>See how your four pillars come together below.</p><div class="center"><button class="textlink" type="button" id="spClose">Close</button></div></div>`;
+    $("spClose").onclick = ()=>btn.click();
+    track("stars_opened",{sign:k});
+  });
+
+  const areas = buildMap(sel);
+  $("areas").innerHTML = areas.map((a,i)=>`
+    <div class="area" data-open="${i===0}">
+      <button class="area-head" type="button" aria-expanded="${i===0}" aria-controls="body-${a.id}">
+        <span class="area-zh zh" lang="zh-Hant">${a.zh}</span>
+        <span><span class="area-theme">${a.en}</span></span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="area-body" id="body-${a.id}" ${i===0?"":"hidden"}>
+        ${a.entries.map(e=>`<div class="entry">
+          <h4 class="entry-h">${esc(e.headline)}</h4>
+          <div class="part"><h5>What 2027 May Bring</h5><p>${esc(e.bring)}</p></div>
+          <div class="part"><h5>Where to Put Your Effort</h5><p>${esc(e.effort)}</p></div>
+        </div>`).join("")}
+      </div>
+    </div>`).join("");
+  document.querySelectorAll(".area-head").forEach(btn=>btn.onclick=()=>{
+    const item = btn.parentElement, open = item.dataset.open==="true";
+    document.querySelectorAll(".area").forEach(x=>{ x.dataset.open="false"; x.querySelector(".area-head").setAttribute("aria-expanded","false"); x.querySelector(".area-body").hidden=true; });
+    if(!open){ item.dataset.open="true"; btn.setAttribute("aria-expanded","true"); item.querySelector(".area-body").hidden=false; }
+  });
+}
+
+/* ---------- tarot: 22 shuffled cards, one draw per attendee per event ---------- */
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function renderTarot(rec){
+  const t = (rec&&rec.tarot) || {status:"available"};
+  ["tarotChoice","skipConfirm","tarotPick","reading","tarotDone"].forEach(i=>$(i).hidden=true);
+  if(t.status==="available"){ $("tarotChoice").hidden=false; return; }
+  if(t.status==="drawn") showReading(TAROT.find(c=>c.id===t.card), true);
+  if(t.status==="skipped"){ $("reading").hidden=false; $("reading").innerHTML = `<p class="fine" style="margin-top:0">You chose to skip your card for this event.</p>`; }
+  $("tarotDone").hidden=false;
+}
+function saveTarot(status, card){ saveRec({ tarot:{status, card:card||null, at:new Date().toISOString()} }); track(status==="drawn"?"tarot_drawn":"tarot_skipped"); }
+$("drawBtn").onclick = ()=>{
+  $("tarotChoice").hidden=true; $("tarotPick").hidden=false;
+  const deck = shuffle(TAROT).slice(0,5);   // five cards dealt from the shuffled 22
+  const fan = $("fan"); fan.classList.remove("done");
+  const back = SETTINGS.ASSETS.CARD_BACK ? `<img src="${SETTINGS.ASSETS.CARD_BACK}" alt="">` : "";
+  fan.innerHTML = deck.map((c,i)=>`<button class="tcard" type="button" data-i="${i}" aria-label="Card ${i+1} of ${deck.length}"><span class="back">${back}</span><span class="face"></span></button>`).join("");
+  fan.querySelectorAll(".tcard").forEach(btn=>btn.onclick=()=>{
+    if(fan.classList.contains("done")) return;
+    const card = deck[+btn.dataset.i];
+    saveTarot("drawn", card.id);            // final the moment a card is chosen
+    btn.querySelector(".face").innerHTML = `<i>${card.num}</i><b>${card.name}</b>`;
+    fan.classList.add("done"); btn.classList.add("flipped");
+    setTimeout(()=>{ showReading(card,false); $("tarotDone").hidden=false; $("reading").scrollIntoView({behavior:"smooth",block:"start"}); }, 750);
+  });
+};
+function showReading(card, returning){
+  /* Shown exactly as written: card name, headline, Reflection, Something to Consider, shared closing line. */
+  $("reading").hidden=false;
+  const face = card.img ? `<img class="card-img" src="${card.img}" alt="">`
+    : `<div class="card-img card-face" aria-hidden="true"><i>${esc(card.num)}</i><b>${esc(card.name)}</b></div>`;
+  $("reading").innerHTML = `${returning?`<p class="fine" style="margin:0 0 18px">This is the card you drew for this event.</p>`:""}
+    <p class="rev-h">Your Card for Reflection</p>${face}
+    <h3>${esc(card.name)}</h3>
+    <p class="t-headline">${esc(card.headline)}</p>
+    <h4>Reflection</h4><p>${esc(card.reflection)}</p>
+    <h4>Something to Consider</h4><p>${esc(card.consider)}</p>
+    <p class="keepwhat">Keep what resonates. Leave what doesn’t. The choice remains yours.</p>`;
+}
+$("skipBtn").onclick = ()=>{ $("tarotChoice").hidden=true; $("skipConfirm").hidden=false; };
+$("skipNo").onclick = ()=>{ $("skipConfirm").hidden=true; $("tarotChoice").hidden=false; };
+$("skipYes").onclick = ()=>{ saveTarot("skipped"); renderTarot(store.get(keyFor(state.email))); show("s-next"); };
+$("toNext").onclick = ()=>show("s-next");
+$("jumpKeep").onclick = ()=>{ $("keep").scrollIntoView({behavior:"smooth",block:"start"}); track("jump_keepsake"); };
+$("backToMap").onclick = ()=>show("s-map");
+document.querySelectorAll("[data-track]").forEach(a=>a.addEventListener("click",()=>track(a.dataset.track)));
+
+/* ---------- keepsake card (image, headlines only) ---------- */
+function wrap(ctx, text, x, y, maxW, lh, maxLines){
+  const words = text.split(" "); let line="", lines=0;
+  for(const w of words){
+    const test = line ? line+" "+w : w;
+    if(ctx.measureText(test).width > maxW && line){
+      if(++lines >= (maxLines||99)){ ctx.fillText(line.replace(/[,.;:]?$/,"…"), x, y); return y+lh; }
+      ctx.fillText(line, x, y); y += lh; line = w;
+    } else line = test;
+  }
+  if(line){ ctx.fillText(line, x, y); y += lh; }
+  return y;
+}
+const loadImg = src => new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; });
+async function makeKeepsake(){
+  try{ await document.fonts.ready; }catch(e){}
+  const W=1080,H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+  const x=cv.getContext("2d");
+  const C={ivory:"#F2E9DA",paper:"#FAF5EC",jade:"#34564C",timber:"#292824",ember:"#A34A3D",brass:"#B69875",soft:"#5E584E"};
+  const serif="'Playfair Display', Georgia, serif", sans="'Noto Sans SC', Arial, sans-serif";
+  const sel=state.sel;
+  const [logo,qr,...art] = await Promise.all([loadImg(SETTINGS.ASSETS.LOGO_CARD), loadImg(SETTINGS.ASSETS.QR_FOLLOW), ...PILLARS.map(p=>loadImg(SETTINGS.ASSETS.ANIMALS[sel[p.key]]))]);
+  x.fillStyle=C.ivory; x.fillRect(0,0,W,H);
+  x.strokeStyle=C.brass; x.lineWidth=2; x.strokeRect(36,36,W-72,H-72);
+  x.textAlign="center"; x.fillStyle=C.jade; x.font=`500 24px ${sans}`; x.fillText("THE COURTYARD",W/2,96);
+  x.fillStyle=C.timber; x.font=`italic 46px ${serif}`; x.fillText("My 2027 Personal Map",W/2,152);
+  // four signs with Esther's animal artwork, chart order
+  PILLARS.forEach((p,i)=>{
+    const cx=180+i*240, cy=268, r=78;
+    x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.fillStyle=C.paper; x.fill(); x.strokeStyle=C.brass; x.lineWidth=2; x.stroke();
+    const im=art[i];
+    if(im){ const box=120, k=Math.min(box/im.width,box/im.height), w=im.width*k, h=im.height*k; x.drawImage(im,cx-w/2,cy-h/2,w,h); }
+    else { x.fillStyle=C.jade; x.font=`500 60px ${serif}`; x.fillText(A[sel[p.key]].zh,cx,cy+20); }
+    x.fillStyle=C.timber; x.font=`500 28px ${serif}`; x.fillText(`${A[sel[p.key]].en} ${A[sel[p.key]].zh}`,cx,cy+r+42);
+    x.fillStyle=C.soft; x.font=`22px ${sans}`; x.fillText(`${p.en} ${p.zh}`,cx,cy+r+74);
+  });
+  // four areas: the two headlines each
+  x.textAlign="left"; let y=478; const L=96, MW=W-2*L;
+  buildMap(sel).forEach(a=>{
+    x.fillStyle=C.ember; x.font=`600 20px ${sans}`; x.fillText(`${a.en.toUpperCase()}  ${a.zh}`,L,y); y+=36;
+    a.entries.forEach(e=>{ x.fillStyle=C.timber; x.font=`500 27px ${serif}`; y=wrap(x,e.headline,L,y,MW,35,2); });
+    y+=20;
+  });
+  // tarot reflection
+  const t=(store.get(keyFor(state.email))||{}).tarot;
+  if(t && t.status==="drawn"){
+    const card=TAROT.find(c=>c.id===t.card);
+    x.strokeStyle=C.brass; x.lineWidth=1.5; x.beginPath(); x.moveTo(L,y); x.lineTo(W-L,y); x.stroke(); y+=40;
+    x.fillStyle=C.ember; x.font=`600 20px ${sans}`; x.fillText(`MY CARD  ${card.name.toUpperCase()}`,L,y); y+=36;
+    if(card.headline){ x.fillStyle=C.timber; x.font=`italic 27px ${serif}`; wrap(x,card.headline,L,y,MW,35,2); }
+  }
+  x.textAlign="center"; x.fillStyle=C.jade; x.font=`italic 26px ${serif}`; x.fillText("Your stars are the forecast, not your fate.",W/2,1146);
+  // footer: a piece of ECMH to keep — logo, follow line, QR to Instagram
+  const fy=1176, fh=110; x.fillStyle=C.paper; x.fillRect(60,fy,W-120,fh); x.strokeStyle="rgba(182,152,117,.7)"; x.lineWidth=1.5; x.strokeRect(60,fy,W-120,fh);
+  if(logo){ x.fillStyle=C.jade; const ls=78, lx=84, ly=fy+(fh-ls)/2; x.fillRect(lx,ly,ls,ls); const k=Math.min((ls-14)/logo.width,(ls-14)/logo.height); x.drawImage(logo,lx+(ls-logo.width*k)/2,ly+(ls-logo.height*k)/2,logo.width*k,logo.height*k); }
+  x.textAlign="left"; const tx=188;
+  x.fillStyle=C.timber; x.font=`500 26px ${serif}`; x.fillText("Stay Close Through 2027",tx,fy+40);
+  x.fillStyle=C.soft; x.font=`21px ${sans}`; x.fillText(`Follow ${SETTINGS.SOCIAL_HANDLE} on Instagram`,tx,fy+70);
+  x.fillText("ecmetaphysics.com  ·  EC Metaphysics Holistic",tx,fy+96);
+  if(qr){ const qs=90, qx=W-84-qs, qy=fy+(fh-qs)/2; x.drawImage(qr,qx,qy,qs,qs); x.textAlign="center"; x.fillStyle=C.soft; x.font=`15px ${sans}`; x.fillText("Scan to follow",qx+qs/2,fy+fh+20); }
+  return cv.toDataURL("image/png");
+}
+$("keepBtn").onclick = async ()=>{
+  const url = await makeKeepsake();
+  $("keepImg").src = url; $("keepDl").href = url; $("keepModal").hidden=false; track("keepsake_saved");
+};
+$("keepClose").onclick = ()=>{ $("keepModal").hidden=true; };
+
+/* start a new map: clear the form (saved maps stay; the same email simply takes its latest signs) */
+$("newMap").onclick = ()=>{
+  document.querySelectorAll("#pillarInputs select").forEach(s=>s.value="");
+  $("email").value=""; $("consent").checked=false; $("optin").checked=false;
+  $("welcomeBack").hidden=true; $("formError").textContent="";
+  state={email:"",sel:null}; reached=0; track("new_map"); show("s-discover");
+};
+
+if($("resetDemo")) $("resetDemo").onclick = ()=>{
+  try{ Object.keys(localStorage).filter(k=>k.startsWith("courtyard:")).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  document.querySelectorAll("select").forEach(s=>s.value=""); $("email").value=""; $("consent").checked=false; $("welcomeBack").hidden=true;
+  state={email:"",sel:null}; reached=0; show("s-enter");
+};
+
+</script>
+</body>
+</html>
